@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#14161a"/>
+  <!-- lid -->
+  <rect x="168" y="92" width="176" height="44" rx="14" fill="#f2b84b"/>
+  <!-- jar body -->
+  <path d="M196 136 h120 v18 c0 14 10 22 24 30 c30 17 48 46 48 82 v124 c0 40 -32 72 -72 72 h-120 c-40 0 -72 -32 -72 -72 v-124 c0 -36 18 -65 48 -82 c14 -8 24 -16 24 -30 z"
+        fill="none" stroke="#f2b84b" stroke-width="22" stroke-linejoin="round"/>
+  <!-- eighth note -->
+  <ellipse cx="236" cy="382" rx="40" ry="30" transform="rotate(-22 236 382)" fill="#f1efe9"/>
+  <rect x="261" y="232" width="17" height="152" rx="6" fill="#f1efe9"/>
+  <path d="M270 232 c10 30 58 38 58 86 c0 14 -4 24 -10 32 c2 -36 -24 -52 -48 -60 z" fill="#f1efe9"/>
+</svg>
