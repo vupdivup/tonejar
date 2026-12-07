@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)" />
+    <meta name="description" content="Randomized piano practice: keys, scales, chords, progressions and solfege." />
+    <title>Tone Jar</title>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <h1 class="brand">Tone Jar</h1>
+        <div class="actions">
+          <button id="wake" class="ghost" type="button" hidden aria-pressed="false">Keep screen on</button>
+          <button id="open-settings" class="ghost" type="button">Settings</button>
+        </div>
+      </header>
+
+      <nav id="tabs" class="tabs" aria-label="Practice mode"></nav>
+
+      <main class="stage">
+        <section id="card" class="card" aria-live="polite"></section>
+        <section id="upcoming" class="upcoming" aria-label="Up next"></section>
+      </main>
+
+      <footer class="controls">
+        <div class="per-row" role="group" aria-labelledby="per-row-label">
+          <span id="per-row-label" class="per-row-label">Per row</span>
+          <div id="per-row" class="segmented"></div>
+        </div>
+        <button id="next" class="next" type="button">Next</button>
+        <span class="hint" aria-hidden="true">Space: next · ↓: answer · +/−: per row · 1–5: mode</span>
+      </footer>
+    </div>
+
+    <dialog id="settings" class="settings" aria-labelledby="settings-title">
+      <form method="dialog">
+        <header class="settings-head">
+          <h2 id="settings-title">Settings</h2>
+          <button class="primary" type="submit">Done</button>
+        </header>
+        <div id="settings-body"></div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
