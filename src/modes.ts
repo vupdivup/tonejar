@@ -3,7 +3,7 @@ import {
   solfegePattern, solfegeSyllable, spellChord, type KeyMode,
 } from "./music";
 import type { Rng } from "./random";
-import type { Hands, ModeId, Settings } from "./settings";
+import type { ModeId, Settings } from "./settings";
 
 export interface Chip {
   text: string;
@@ -63,18 +63,6 @@ const SCALE_TYPES: Option<string>[] = [
   { value: "harmonic minor", label: "Harmonic minor" },
   { value: "melodic minor", label: "Melodic minor" },
 ];
-
-const HANDS: Option<Hands>[] = [
-  { value: "rh", label: "Right hand" },
-  { value: "lh", label: "Left hand" },
-  { value: "together", label: "Hands together" },
-  { value: "contrary", label: "Contrary motion" },
-];
-
-const OCTAVES: Option<number>[] = [1, 2, 3, 4].map((n) => ({
-  value: n,
-  label: `${n} octave${n > 1 ? "s" : ""}`,
-}));
 
 const QUALITIES: (Option<string> & { size: number })[] = [
   { value: "M", label: "Major", size: 3 },
@@ -138,19 +126,14 @@ const keysMode: Mode = {
 const scalesMode: Mode = {
   id: "scales",
   label: "Scales",
-  groups: [
-    { setting: "scaleTypes", label: "Scale types", options: SCALE_TYPES },
-    { setting: "hands", label: "Hands", options: HANDS },
-    { setting: "octaves", label: "Octaves", options: OCTAVES },
-  ],
-  pool: (s) => product(s.keys, s.scaleTypes, s.hands, s.octaves),
+  groups: [{ setting: "scaleTypes", label: "Scale types", options: SCALE_TYPES }],
+  pool: (s) => product(s.keys, s.scaleTypes),
   render(id, s, rng) {
-    const [chroma, type, hands, octaves] = id.split("|");
+    const [chroma, type] = id.split("|");
     const tonic = keyTonic(Number(chroma), type === "major" ? "major" : "minor", s.sixPref, rng);
     return {
       kind: "Scale",
       title: `${fmtNote(tonic)} ${labelOf(SCALE_TYPES, type).toLowerCase()}`,
-      subtitle: `${labelOf(HANDS, hands as Hands)} · ${labelOf(OCTAVES, Number(octaves))}`,
     };
   },
 };
