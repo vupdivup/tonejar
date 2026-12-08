@@ -1,4 +1,5 @@
 import "./style.css";
+import { icon, MODE_ICONS } from "./icons";
 import { KEY_OPTIONS, MODES, modeById, type Chip, type Option, type Prompt } from "./modes";
 import { ShuffleBag } from "./random";
 import {
@@ -17,6 +18,11 @@ const els = {
   dialog: $<HTMLDialogElement>("settings"),
   settingsBody: $<HTMLElement>("settings-body"),
 };
+
+// Static icons in the page shell; their controls keep text labels for screen readers.
+els.openSettings.insertAdjacentHTML("afterbegin", icon("gearSix"));
+$<HTMLElement>("per-row-label").insertAdjacentHTML("afterbegin", icon("rows"));
+els.next.insertAdjacentHTML("beforeend", icon("arrowRight"));
 
 const settings: Settings = loadSettings();
 let bag = new ShuffleBag([]);
@@ -77,7 +83,7 @@ function renderTabs(): void {
   els.tabs.innerHTML = MODES.map(
     (m, i) =>
       `<button type="button" class="tab" data-mode="${m.id}" aria-pressed="${m.id === settings.mode}"
-        title="${esc(m.label)} (${i + 1})">${esc(m.label)}</button>`,
+        title="${esc(m.label)} (${i + 1})">${icon(MODE_ICONS[m.id])}<span>${esc(m.label)}</span></button>`,
   ).join("");
 }
 

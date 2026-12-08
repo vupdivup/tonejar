@@ -45,6 +45,17 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 - Courier Prime has no ♯ or ♭, so `--font-type` falls back to Petaluma for those two glyphs. Always write real ♯ ♭ characters.
 - The fonts are self-hosted in `src/fonts/` (SIL Open Font License, licenses alongside) and precached by the service worker, so the app works offline. Don't load fonts from a CDN.
 
+## Icons
+
+Icons replace words only where they cut clutter and the meaning is plain.
+
+- The set is **Phosphor, Light weight** (MIT), from `@phosphor-icons/core`. Its thin line matches Lead Sheet's 1.5px pen line. Don't mix in other sets or weights.
+- `src/icons.ts` imports each icon the app uses as raw SVG, so Vite bundles it and it works offline. Add an icon there, then render it with `icon(name)`.
+- Icons are drawn in `currentColor`, so they follow `--ink`, `--ink-muted` and `--on-fill` in both themes. They are 24px by default (`.icon`), 22px in the tabs and 26px on Next.
+- Icons are decorative (`aria-hidden`). The control must still have a name: a visible label, `aria-label`, or visually hidden text (`.visually-hidden`). An icon-only control also gets a `title`.
+- Where an icon appears today: Settings (gear, icon only), the mode tabs (above the label, hidden on screens shorter than 500px), Per row (icon in place of the label) and Next (arrow after the word). The mode tabs keep their labels, because an icon alone can't say "Solfege".
+- The app icon (`public/icon.svg`) is the Next board: `--fill` ink with a cream inner rule and "TJ" in Fraunces Black Italic, drawn as outlines. After changing it, run `npm run icons`.
+
 ## Space, rules, radius
 
 - Spacing: `--space-1` 4 · `--space-2` 8 · `--space-3` 12 · `--space-4` 16 · `--space-6` 24 · `--space-8` 32 · `--space-12` 48 · `--space-18` 72.
@@ -62,10 +73,10 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 | Multi-item row | `.row.multi .tile` | Recessed `--surface-2` tiles, numbered with typed numerals at the top left. |
 | Chips | `.chips`, `.chip` | Hand-lettered on `--surface-2`, with octave dots for solfege. |
 | Up next | `.upcoming` | The same row at `--opacity-quiet`, smaller, with no tiles. |
-| Mode tabs | `.tabs`, `.tab` | Typed index tabs on a `--rule` hairline. The chosen one is bold with a heavy underline. |
-| Per row | `.segmented` | The same treatment as the mode tabs. |
-| Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. |
-| Outline buttons | `.ghost` | Typed bold in a `--control-line` box. |
+| Mode tabs | `.tabs`, `.tab` | Typed index tabs on a `--rule` hairline, each with its icon above the label. The chosen one is bold with a heavy underline. |
+| Per row | `.per-row-label`, `.segmented` | A rows icon in place of the label, then the same treatment as the mode tabs. |
+| Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. The word, then an arrow. |
+| Outline buttons | `.ghost`, `.ghost.icon-button` | Typed bold in a `--control-line` box. Settings is an icon-only, `--space-12` square. |
 | Settings | `.settings`, `.toggle` | Option tags are ruled boxes. A five-line staff separates the sections. |
 
 ## Motion
