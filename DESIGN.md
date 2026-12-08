@@ -9,7 +9,7 @@ The full reference, with live component previews, is the Lead Sheet design syste
 1. **One figure per screen.** The prompt is hand-lettered, large, in `--ink`, inside the frame. Everything around it is small typed text, mostly in `--ink-muted`.
 2. **Paper and ink.** The colors are `--ground`, `--surface`, `--surface-2`, `--ink` and `--ink-muted`. The one accent, `--stamp`, may appear once per screen at most, as a small mark. The app doesn't use it yet.
 3. **Ruled, not filled.** Structure comes from rules: the frame, hairlines, underlines and the five-line staff. Corners are square. There are no shadows, gradients or blur.
-4. **Hand for content, typewriter for everything else.** Petaluma Script sets prompts and note chips only. Buttons, labels, subtitles and settings are always Courier Prime.
+4. **Hand for content, typewriter for everything else.** Petaluma Script sets prompts and note chips only. The brand is the one exception: Fraunces Black Italic. Buttons, labels, subtitles and settings are always Courier Prime.
 5. **Quiet by default.** If something isn't the prompt or the Next button, it should be smaller, muted, or both.
 
 ## Color
@@ -35,7 +35,8 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 
 | Family | Token | Sets |
 | --- | --- | --- |
-| Petaluma Script | `--font-hand` | Prompt titles (`.title`), the brand, note and chord chips (`.chip`) |
+| Fraunces Black Italic | `--font-display` | The brand (`.brand`) only |
+| Petaluma Script | `--font-hand` | Prompt titles (`.title`), note and chord chips (`.chip`) |
 | Courier Prime | `--font-type` | Everything else: regular, **bold** for buttons, titles and the chosen tab, *italic* for subtitles |
 
 - Prompt titles fit their tile (`--chars`, see `.title`), with 96px (6rem) as the ceiling.
