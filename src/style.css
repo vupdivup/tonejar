@@ -284,6 +284,24 @@ button {
   }
 }
 
+/* Narrow phones: icons alone, the label kept for screen readers. Short
+   screens hide the icon instead (above), so the label stays there. */
+@media (max-width: 400px) and (min-height: 501px) {
+  .tab .tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tab .icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+
 .tab[aria-pressed="true"] {
   color: var(--ink);
   font-weight: 700;

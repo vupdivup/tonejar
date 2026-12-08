@@ -83,7 +83,7 @@ function renderTabs(): void {
   els.tabs.innerHTML = MODES.map(
     (m, i) =>
       `<button type="button" class="tab" data-mode="${m.id}" aria-pressed="${m.id === settings.mode}"
-        title="${esc(m.label)} (${i + 1})">${icon(MODE_ICONS[m.id])}<span>${esc(m.label)}</span></button>`,
+        title="${esc(m.label)} (${i + 1})">${icon(MODE_ICONS[m.id])}<span class="tab-label">${esc(m.label)}</span></button>`,
   ).join("");
 }
 
