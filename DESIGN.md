@@ -9,7 +9,7 @@ The full reference, with live component previews, is the Lead Sheet design syste
 1. **One figure per screen.** The prompt is hand-lettered, large, in `--ink`, inside the frame. Everything around it is small typed text, mostly in `--ink-muted`.
 2. **Paper and ink.** The colors are `--ground`, `--surface`, `--surface-2`, `--ink` and `--ink-muted`. The one accent, `--stamp`, may appear once per screen at most, as a small mark. The app doesn't use it yet.
 3. **Ruled, not filled.** Structure comes from rules: the frame, hairlines, underlines and the five-line staff. Corners are square. There are no shadows, gradients or blur.
-4. **Hand for content, typewriter for everything else.** Petaluma Script sets prompts and note chips only. The brand is the one exception: Fraunces Black Italic. Buttons, labels, subtitles and settings are always Courier Prime.
+4. **Hand for content, typewriter for everything else.** Petaluma Script sets prompts, note chips and the brand, which is written on the cover like a fake book's title. Everything else is Courier Prime: buttons, labels, subtitles and settings.
 5. **Quiet by default.** If something isn't the prompt or the Next button, it should be smaller, muted, or both.
 
 ## Color
@@ -35,8 +35,7 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 
 | Family | Token | Sets |
 | --- | --- | --- |
-| Fraunces Black Italic | `--font-display` | The brand (`.brand`) only |
-| Petaluma Script | `--font-hand` | Prompt titles (`.title`), note and chord chips (`.chip`) |
+| Petaluma Script | `--font-hand` | The brand (`.brand`, underlined with one light pen stroke in `--ink-muted`), prompt titles (`.title`), note and chord chips (`.chip`) |
 | Courier Prime | `--font-type` | Everything else: regular, **bold** for buttons, titles and the chosen tab, *italic* for subtitles |
 
 - Prompt titles fit their tile (`--chars`, see `.title`). The ceiling is 96px (6rem) on phones and grows with the screen's short side (`15vmin`) on tablets and desktops, so the prompt reads from the music stand. Subtitles and progression chips scale the same way.
@@ -54,7 +53,7 @@ Icons replace words only where they cut clutter and the meaning is plain.
 - Icons are drawn in `currentColor`, so they follow `--ink`, `--ink-muted` and `--on-fill` in both themes. They are 24px by default (`.icon`), 22px in the tabs and 26px on Next.
 - Icons are decorative (`aria-hidden`). The control must still have a name: a visible label, `aria-label`, or visually hidden text (`.visually-hidden`). An icon-only control also gets a `title`.
 - Where an icon appears today: Settings (gear, icon only), the mode tabs (above the label, hidden on screens shorter than 500px), Per row (icon in place of the label) and Next (arrow after the word). The mode tabs keep their labels, because an icon alone can't say "Solfege".
-- The app icon (`public/icon.svg`) is the Next board: `--fill` ink with a cream inner rule and "TJ" in Fraunces Black Italic, drawn as outlines. After changing it, run `npm run icons`.
+- The app icon (`public/icon.svg`) is the Next board: `--fill` ink with a cream inner rule and "TJ" in Fraunces Black Italic, drawn as outlines (the font itself is no longer bundled). After changing it, run `npm run icons`.
 
 ## Space, rules, radius
 
