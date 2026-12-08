@@ -1,7 +1,6 @@
 import type { KeyMode, SixPref } from "./music";
 
 export type ModeId = "keys" | "scales" | "chords" | "progressions" | "solfege";
-export type Hands = "rh" | "lh" | "together" | "contrary";
 
 export interface Settings {
   mode: ModeId;
@@ -10,8 +9,6 @@ export interface Settings {
   sixPref: SixPref;
   keyModes: KeyMode[];
   scaleTypes: string[];
-  hands: Hands[];
-  octaves: number[];
   chordQualities: string[];
   inversions: number[];
   progressions: string[];
@@ -28,8 +25,6 @@ export const DEFAULT_SETTINGS: Settings = {
   sixPref: "either",
   keyModes: ["major", "minor"],
   scaleTypes: ["major", "minor", "harmonic minor", "melodic minor"],
-  hands: ["rh", "lh", "together"],
-  octaves: [2],
   chordQualities: ["M", "m", "dim", "aug", "maj7", "7", "m7", "m7b5"],
   inversions: [0, 1, 2, 3],
   progressions: [
