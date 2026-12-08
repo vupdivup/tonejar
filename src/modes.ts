@@ -34,6 +34,8 @@ export interface Mode {
   id: ModeId;
   label: string;
   groups: OptionGroup[];
+  /** The count picker sets the notes in one prompt instead of the prompts in a row. */
+  countsNotes?: boolean;
   /** Every combination the current settings allow, as string ids. */
   pool(s: Settings): string[];
   render(id: string, s: Settings, rng?: Rng): Prompt;
@@ -104,8 +106,6 @@ const TEMPLATES: Template[] = [
   { id: "i-bVI-bIII-bVII", label: "i–♭VI–♭III–♭VII", mode: "minor", numerals: ["i", "bVI", "bIII", "bVII"] },
   { id: "andalusian", label: "Andalusian i–♭VII–♭VI–V", mode: "minor", numerals: ["i", "bVII", "bVI", "V"] },
 ];
-
-const SOLFEGE_LENGTHS: Option<number>[] = [3, 4, 5, 6, 8].map((n) => ({ value: n, label: `${n} notes` }));
 
 const labelOf = <V>(options: Option<V>[], value: V) => options.find((o) => o.value === value)?.label ?? String(value);
 
@@ -185,12 +185,12 @@ const progressionsMode: Mode = {
 const solfegeMode: Mode = {
   id: "solfege",
   label: "Solfege",
-  groups: [{ setting: "solfegeLengths", label: "Pattern length", options: SOLFEGE_LENGTHS }],
-  pool: (s) => product(s.keys, s.solfegeLengths),
+  groups: [],
+  countsNotes: true,
+  pool: (s) => s.keys.map(String),
   render(id, s, rng) {
-    const [chroma, length] = id.split("|");
-    const tonic = keyTonic(Number(chroma), "major", s.sixPref, rng);
-    const positions = solfegePattern(Number(length), rng);
+    const tonic = keyTonic(Number(id), "major", s.sixPref, rng);
+    const positions = solfegePattern(s.counts.solfege, rng);
     return {
       kind: "Solfege · sing it, then play it",
       title: fmtKey(tonic, "major"),
