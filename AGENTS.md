@@ -12,6 +12,10 @@ Tone Jar gives randomized piano practice prompts: keys, scales, chords, progress
 
 Run `npm test` and `npm run typecheck` before you call a change done.
 
+## Git workflow
+
+`main` is protected: work on a branch and open a PR, which is squash-merged.
+
 ## Design guidelines
 
 The app is used at the piano, on a phone or tablet propped on the music stand. Its visual language is the Lead Sheet design system: read `DESIGN.md` before changing any UI.
