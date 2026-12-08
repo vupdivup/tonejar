@@ -347,7 +347,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding: clamp(20px, 3vw, 32px) clamp(12px, 3vw, 32px);
+  padding: clamp(20px, 3vmin, 32px) clamp(12px, 3vw, 32px);
   min-width: 0;
 }
 
@@ -364,7 +364,7 @@ button {
   text-align: center;
   border: var(--rule-heavy) solid var(--ink);
   border-radius: var(--radius-0);
-  padding: clamp(32px, 5vw, 48px) clamp(16px, 4vw, 40px);
+  padding: clamp(32px, 5vmin, 48px) clamp(16px, 4vw, 40px);
   min-height: 280px;
   cursor: pointer;
   user-select: none;
@@ -452,15 +452,16 @@ button {
   margin: 0;
   font-family: var(--font-hand);
   font-weight: 400;
-  /* Fit the title to the tile width: longer titles get smaller. */
-  font-size: clamp(1.5rem, calc(170cqi / var(--chars)), 6rem);
+  /* Fit the title to the tile width: longer titles get smaller. The ceiling grows
+     with the screen's short side, so a tablet on the stand gets a bigger prompt. */
+  font-size: clamp(1.5rem, calc(170cqi / var(--chars)), max(6rem, 15vmin));
   line-height: 1;
   overflow-wrap: anywhere;
 }
 
 .subtitle {
   margin: 0;
-  font-size: clamp(0.9rem, 6cqi, 1.1rem);
+  font-size: clamp(0.9rem, 6cqi, max(1.1rem, 2.4vmin));
   font-style: italic;
   color: var(--ink-muted);
 }
@@ -500,7 +501,7 @@ button {
 }
 
 .upcoming .title {
-  font-size: clamp(1.25rem, calc(80cqi / var(--chars)), 2rem);
+  font-size: clamp(1.25rem, calc(80cqi / var(--chars)), max(2rem, 5vmin));
 }
 
 .upcoming .subtitle {
@@ -562,8 +563,52 @@ button {
 }
 
 .sequence .chip {
-  font-size: clamp(1.4rem, 8cqi, 2.6rem);
+  font-size: clamp(1.4rem, 8cqi, max(2.6rem, 5.5vmin));
   padding: 6px 16px;
+}
+
+/* Landscape tablets are short: up next sits closer and drops a 12-bar blues' three
+   rows of chords (its subtitle already names it), so the frame keeps the room. */
+@media (orientation: landscape) and (min-width: 900px) and (max-height: 1100px) {
+  .stage {
+    gap: var(--space-4);
+  }
+
+  .upcoming .chips.bars {
+    display: none;
+  }
+
+  /* A lone 12-bar blues sits beside its key instead of under it. */
+  #card > .row:not(.multi) > .tile:has(> .chips.bars) {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    align-items: center;
+    column-gap: var(--space-8);
+    row-gap: 10px;
+  }
+
+  #card > .row:not(.multi) > .tile:has(> .chips.bars) > .title {
+    grid-column: 1;
+    align-self: end;
+    /* A smaller share of the tile: a smaller width-fitting factor. */
+    font-size: clamp(1.5rem, calc(70cqi / var(--chars)), max(6rem, 15vmin));
+  }
+
+  /* Four chords to a quarter of the tile's width. */
+  #card > .row:not(.multi) > .tile:has(> .chips.bars) .chip {
+    font-size: clamp(1.4rem, 4cqi, 2.6rem);
+    padding: 6px var(--space-1);
+  }
+
+  #card > .row:not(.multi) > .tile:has(> .chips.bars) > .subtitle {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  #card > .row:not(.multi) > .tile:has(> .chips.bars) > .chips {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 /* Solfege octave dots: above for high, below for low (as in numbered notation). */
@@ -645,11 +690,17 @@ button {
   }
 }
 
-@media (max-width: 820px), (pointer: coarse) {
+/* The keyboard hint only where a keyboard is likely: a fine pointer on a wide screen.
+   An iPad with a trackpad keyboard counts. */
+@media (max-width: 960px), not (any-pointer: fine) {
   .hint {
     display: none;
   }
+}
 
+/* Narrow screens stack Per row over a full-width Next. Wider ones, tablets included,
+   keep one row (Per row, then Next in the middle), which saves height in landscape. */
+@media (max-width: 960px) {
   .controls {
     grid-template-columns: 1fr;
     justify-items: stretch;

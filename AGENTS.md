@@ -18,10 +18,10 @@ Run `npm test` and `npm run typecheck` before you call a change done.
 
 ## Design guidelines
 
-The app is used at the piano, on a phone or tablet propped on the music stand. Its visual language is the Lead Sheet design system: read `DESIGN.md` before changing any UI.
+The app is used at the piano, on a phone or tablet propped on the music stand. Phones and tablets are both primary targets. Its visual language is the Lead Sheet design system: read `DESIGN.md` before changing any UI.
 
 1. **Mobile and PWA first.** Design for a small touch screen in portrait first, then make sure it scales up to desktop. Respect safe areas, work offline, and never depend on hover.
 2. **Primary controls in reach, in as few taps as possible.** The main action (next prompt) must be one tap, large, and easy to hit without looking. Keep common actions on screen; put rarely changed options in settings, not in the way of practice.
 3. **Readable like sheet music.** The current prompt is read from a distance mid-performance: large type, high contrast, and a clear hierarchy so the eye finds it at a glance. Keep the screen uncluttered, and make secondary information (the upcoming row, labels) visibly quieter than the prompt.
 4. **Light and dark both work.** Check new UI in both color schemes, and use the CSS custom properties in `style.css` instead of hard-coded colors.
-5. **Portrait and landscape.** A tablet on a music stand is often in landscape; layouts must hold up in both orientations.
+5. **Portrait and landscape.** A tablet on a music stand is often in landscape; layouts must hold up in both orientations. Landscape tablets are short (an iPad mini is 744px tall), so check the practice screen doesn't scroll there, and use the extra width rather than stretching phone layouts across it.

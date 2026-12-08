@@ -39,7 +39,7 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 | Petaluma Script | `--font-hand` | Prompt titles (`.title`), note and chord chips (`.chip`) |
 | Courier Prime | `--font-type` | Everything else: regular, **bold** for buttons, titles and the chosen tab, *italic* for subtitles |
 
-- Prompt titles fit their tile (`--chars`, see `.title`), with 96px (6rem) as the ceiling.
+- Prompt titles fit their tile (`--chars`, see `.title`). The ceiling is 96px (6rem) on phones and grows with the screen's short side (`15vmin`) on tablets and desktops, so the prompt reads from the music stand. Subtitles and progression chips scale the same way.
 - Labels (`.kind`, `.per-row-label`, settings `h3`) are typed capitals at 13px with `0.06em` tracking, set by CSS from sentence-case text.
 - Buttons and tabs are sentence case: "Next", "Per row".
 - Courier Prime has no ♯ or ♭, so `--font-type` falls back to Petaluma for those two glyphs. Always write real ♯ ♭ characters. `font-synthesis: none` stops browsers faking a bold Petaluma, which smears them.
@@ -72,10 +72,10 @@ Icons replace words only where they cut clutter and the meaning is plain.
 | Prompt | `.title`, `.subtitle` | Hand-lettered title. The subtitle is typed italic in `--ink-muted`. |
 | Multi-item row | `.row.multi .tile` | Recessed `--surface-2` tiles, numbered with typed numerals at the top left. |
 | Chips | `.chips`, `.chip` | Hand-lettered on `--surface-2`, with octave dots for solfege. |
-| Up next | `.upcoming` | The same row at `--opacity-quiet`, smaller, with no tiles. |
+| Up next | `.upcoming` | The same row at `--opacity-quiet`, smaller, with no tiles. On landscape tablets it leaves out a 12-bar blues' chords, and a lone 12-bar blues in the frame sits beside its key. |
 | Mode tabs | `.tabs`, `.tab` | Typed index tabs on a `--rule` hairline, each with its icon above the label. The chosen one is bold with a heavy underline. |
 | Per row | `.per-row-label`, `.segmented` | A rows icon in place of the label, then the same treatment as the mode tabs. |
-| Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. The word, then an arrow. |
+| Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. The word, then an arrow. Up to 960px wide it spans the screen under Per row; wider, tablets included, it sits in one row with Per row. The keyboard hint shows only with a fine pointer. |
 | Outline buttons | `.ghost`, `.ghost.icon-button` | Typed bold in a `--control-line` box. Settings is an icon-only, `--space-12` square. |
 | Settings | `.settings`, `.toggle` | Option tags are ruled boxes. A five-line staff separates the sections. |
 
