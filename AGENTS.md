@@ -14,13 +14,7 @@ Run `npm test` and `npm run typecheck` before you call a change done.
 
 ## Git workflow
 
-`main` is protected by a GitHub ruleset ("Protect main") with no bypass, admins included:
-
-- Never commit or push straight to `main`: a direct push is rejected. Work on a branch and open a pull request.
-- PRs need no approvals, but every review thread must be resolved before merging.
-- Squash merge is the only merge method. The PR title becomes the commit title and the PR description its body, so write both as the final commit message.
-- History stays linear: no merge commits, no force-pushes to `main`, and `main` can't be deleted.
-- Merged branches are deleted automatically. Merging to `main` deploys to GitHub Pages.
+`main` is protected: work on a branch and open a PR, which is squash-merged.
 
 ## Design guidelines
 
