@@ -27,7 +27,7 @@ export default defineConfig({
       },
       workbox: {
         // Precache the whole app so it works offline after the first visit.
-        globPatterns: ["**/*.{js,css,html,svg,png,ico}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
       },
     }),
   ],

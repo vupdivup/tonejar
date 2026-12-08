@@ -14,7 +14,7 @@ Run `npm test` and `npm run typecheck` before you call a change done.
 
 ## Design guidelines
 
-The app is used at the piano, on a phone or tablet propped on the music stand.
+The app is used at the piano, on a phone or tablet propped on the music stand. Its visual language is the Lead Sheet design system: read `DESIGN.md` before changing any UI.
 
 1. **Mobile and PWA first.** Design for a small touch screen in portrait first, then make sure it scales up to desktop. Respect safe areas, work offline, and never depend on hover.
 2. **Primary controls in reach, in as few taps as possible.** The main action (next prompt) must be one tap, large, and easy to hit without looking. Keep common actions on screen; put rarely changed options in settings, not in the way of practice.

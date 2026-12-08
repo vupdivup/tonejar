@@ -1,0 +1,73 @@
+# Design system: Lead Sheet
+
+Tone Jar is styled with **Lead Sheet**, a quiet, vintage system based on the hand-copied jazz fake books of the 1970s. It takes four things from them: a cream cover framed in one heavy black rule, comb binding down the spine, chord changes lettered by a copyist's pen, and typewritten index pages. Everything else is stripped away.
+
+The full reference, with live component previews, is the Lead Sheet design system on claude.ai: https://claude.ai/artifact/SGYdNks6TxKVPhMRbUgmJY. This file covers how Tone Jar applies it. The tokens live as CSS custom properties at the top of `src/style.css`, so use those instead of hard-coded values.
+
+## Principles
+
+1. **One figure per screen.** The prompt is hand-lettered, large, in `--ink`, inside the frame. Everything around it is small typed text, mostly in `--ink-muted`.
+2. **Paper and ink.** The colors are `--ground`, `--surface`, `--surface-2`, `--ink` and `--ink-muted`. The one accent, `--stamp`, may appear once per screen at most, as a small mark. The app doesn't use it yet.
+3. **Ruled, not filled.** Structure comes from rules: the frame, hairlines, underlines and the five-line staff. Corners are square. There are no shadows, gradients or blur.
+4. **Hand for content, typewriter for everything else.** Petaluma Script sets prompts and note chips only. Buttons, labels, subtitles and settings are always Courier Prime.
+5. **Quiet by default.** If something isn't the prompt or the Next button, it should be smaller, muted, or both.
+
+## Color
+
+There are two themes, chosen by `prefers-color-scheme`. **Paper** (light) is the identity. **Night** (dark) is the same book in a dim room. Check every change in both.
+
+| Token | Paper | Night | Use |
+| --- | --- | --- | --- |
+| `--ground` | `#ebe3d1` | `#171612` | Page background |
+| `--surface` | `#f4eee1` | `#211f1b` | The sheet, the dialog |
+| `--surface-2` | `#e0d6c1` | `#2c2924` | Recessed: multi-item tiles, chips, selected option tags |
+| `--rule` | `#cbbfa6` | `#3d3932` | Decorative hairlines and the staff. Never the only edge of a control |
+| `--control-line` | `#7d725f` | `#857c6c` | Borders of controls (3:1 on every surface) |
+| `--ink` | `#1d1b17` | `#ede5d3` | Text, prompts, the frame, selection marks (over 11:1) |
+| `--ink-muted` | `#5c5445` | `#a59c8a` | Labels, subtitles, hints (at least 5.1:1) |
+| `--fill` / `--on-fill` | ink / `#f4eee1` | ink / `#171612` | The one solid object: the Next board (and Done in settings) |
+| `--stamp` | `#9a3b2e` | `#d77a66` | A single small accent mark |
+| `--binder` | `#1d1b17` | `#5c564d` | Comb-binding slots (decoration only) |
+
+Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `--rule-heavy` underline. A pressed outline button gets a `--rule-heavy` ink border. A chosen option tag in settings is bold, with an ink border, on `--surface-2`.
+
+## Type
+
+| Family | Token | Sets |
+| --- | --- | --- |
+| Petaluma Script | `--font-hand` | Prompt titles (`.title`), the brand, note and chord chips (`.chip`) |
+| Courier Prime | `--font-type` | Everything else: regular, **bold** for buttons, titles and the chosen tab, *italic* for subtitles |
+
+- Prompt titles fit their tile (`--chars`, see `.title`), with 96px (6rem) as the ceiling.
+- Labels (`.kind`, `.per-row-label`, settings `h3`, `dt`) are typed capitals at 13px with `0.06em` tracking, set by CSS from sentence-case text.
+- Buttons and tabs are sentence case: "Next", "Show answer", "Per row".
+- Courier Prime has no ♯ or ♭, so `--font-type` falls back to Petaluma for those two glyphs. Always write real ♯ ♭ characters.
+- The fonts are self-hosted in `src/fonts/` (SIL Open Font License, licenses alongside) and precached by the service worker, so the app works offline. Don't load fonts from a CDN.
+
+## Space, rules, radius
+
+- Spacing: `--space-1` 4 · `--space-2` 8 · `--space-3` 12 · `--space-4` 16 · `--space-6` 24 · `--space-8` 32 · `--space-12` 48 · `--space-18` 72.
+- Rules: `--rule-heavy` 3px (the frame, selection underlines), `--rule-light` 1px (inner rule, control borders, hairlines).
+- Radius: `--radius-0` everywhere, `--radius-1` (2px) on chips only, `--radius-round` for octave dots.
+- Touch targets are at least `--space-12`. Next is at least `--space-18` tall.
+
+## The parts, and where they live
+
+| Part | Classes | Notes |
+| --- | --- | --- |
+| Bound sheet | `.sheet`, `.spine` | The comb binding down the left edge of the practice area. The spine hides below 360px. Use it on the main sheet only. |
+| Frame | `.card`, `.card::before` | A heavy ink rule, with a light inner rule `--space-2` inside it (dropped below 400px). The kind (`.card > .kind:first-child`) sits on the top rule. One frame per screen, never nested. |
+| Prompt | `.title`, `.subtitle` | Hand-lettered title. The subtitle is typed italic in `--ink-muted`. |
+| Multi-item row | `.row.multi .tile` | Recessed `--surface-2` tiles, numbered with typed numerals at the top left. |
+| Chips | `.chips`, `.chip` | Hand-lettered on `--surface-2`, with octave dots for solfege. |
+| Up next | `.upcoming` | The same row at `--opacity-quiet`, smaller, with no tiles. |
+| Mode tabs | `.tabs`, `.tab` | Typed index tabs on a `--rule` hairline. The chosen one is bold with a heavy underline. |
+| Per row | `.segmented` | The same treatment as the mode tabs. |
+| Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. |
+| Outline buttons | `.ghost` | Typed bold in a `--control-line` box. `aria-pressed` gets a heavy ink border. |
+| Reveal | `.reveal` | An underlined typed text button in `--ink-muted`. |
+| Settings | `.settings`, `.toggle`, `.switch` | Option tags are ruled boxes. The switch is a ruled checkbox crossed in ink. A five-line staff separates the sections. |
+
+## Motion
+
+A new prompt cuts in, with no fade. Next presses down 1px. Under `prefers-reduced-motion`, even that is removed.
