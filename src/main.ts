@@ -25,7 +25,6 @@ let poolSignature = "";
 /** The row being practised now, and the row after it (shown faded). */
 let current: Prompt[] = [];
 let upcoming: Prompt[] = [];
-let revealed = false;
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -63,7 +62,6 @@ function drawRow(): Prompt[] {
 function restart(): void {
   current = drawRow();
   upcoming = drawRow();
-  revealed = false;
   render();
 }
 
@@ -71,13 +69,6 @@ function restart(): void {
 function advance(): void {
   current = upcoming.length ? upcoming : drawRow();
   upcoming = drawRow();
-  revealed = false;
-  render();
-}
-
-function reveal(): void {
-  if (!current.length || revealed) return;
-  revealed = true;
   render();
 }
 
@@ -110,24 +101,19 @@ function chipList(chips: Chip[], className: string): string {
     .join("")}</ol>`;
 }
 
-function tile(p: Prompt, showAnswer: boolean): string {
+function tile(p: Prompt): string {
   // --chars lets the title scale to fit its tile (see .tile .title in CSS).
   return `
     <article class="tile" style="--chars:${Math.max(p.title.length, 5)}">
       <p class="title">${esc(p.title)}</p>
       ${p.subtitle ? `<p class="subtitle">${esc(p.subtitle)}</p>` : ""}
       ${p.sequence ? chipList(p.sequence, "chips sequence") : ""}
-      ${showAnswer && p.reveal.length
-        ? `<dl class="answer">${p.reveal
-            .map((r) => `<div class="answer-row"><dt>${esc(r.label)}</dt><dd>${chipList(r.chips, "chips small")}</dd></div>`)
-            .join("")}</dl>`
-        : ""}
     </article>`;
 }
 
-function row(prompts: Prompt[], showAnswers: boolean): string {
+function row(prompts: Prompt[]): string {
   const multi = prompts.length > 1 ? " multi" : "";
-  return `<div class="row${multi}" style="--n:${prompts.length}">${prompts.map((p) => tile(p, showAnswers)).join("")}</div>`;
+  return `<div class="row${multi}" style="--n:${prompts.length}">${prompts.map(tile).join("")}</div>`;
 }
 
 function render(): void {
@@ -140,17 +126,12 @@ function render(): void {
     return;
   }
 
-  const showAnswers = revealed || settings.alwaysShowAnswers;
-  const hasAnswers = current.some((p) => p.reveal.length);
   els.card.innerHTML = `
     <p class="kind">${esc(current[0].kind)}</p>
-    ${row(current, showAnswers)}
-    ${hasAnswers && !showAnswers
-      ? `<button type="button" class="reveal" data-action="reveal">Show ${current.length > 1 ? "answers" : "answer"}</button>`
-      : ""}`;
+    ${row(current)}`;
 
   els.upcoming.innerHTML = upcoming.length
-    ? `<p class="kind">Up next</p>${row(upcoming, false)}`
+    ? `<p class="kind">Up next</p>${row(upcoming)}`
     : "";
 }
 
@@ -198,10 +179,6 @@ function renderSettings(): void {
         <button type="button" class="ghost small" data-action="no-keys">None</button>
       </div>
       ${radioGroup("sixPref", "Six-accidental keys spelled as", prefs, settings.sixPref)}
-      <label class="switch">
-        <input type="checkbox" data-flag="alwaysShowAnswers" ${settings.alwaysShowAnswers ? "checked" : ""} />
-        <span>Always show answers</span>
-      </label>
     </section>
     <section>
       <h3>${esc(mode.label)}</h3>
@@ -270,7 +247,6 @@ els.perRow.addEventListener("click", (e) => {
 els.card.addEventListener("click", (e) => {
   const action = (e.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset.action;
   if (action === "settings") openSettings();
-  else reveal(); // tapping anywhere on the card shows the answers
 });
 
 function openSettings(): void {
@@ -288,8 +264,6 @@ els.settingsBody.addEventListener("change", (e) => {
   const input = e.target as HTMLInputElement;
   if (input.name === "sixPref") {
     settings.sixPref = input.value as Settings["sixPref"];
-  } else if (input.dataset.flag === "alwaysShowAnswers") {
-    settings.alwaysShowAnswers = input.checked;
   } else if (input.dataset.setting) {
     const key = input.dataset.setting as keyof Settings;
     const numeric = typeof (DEFAULT_SETTINGS[key] as unknown[])[0] === "number";
@@ -319,9 +293,6 @@ document.addEventListener("keydown", (e) => {
     advance();
   } else if (e.key === "ArrowRight") {
     advance();
-  } else if (e.key === "ArrowDown") {
-    e.preventDefault();
-    reveal();
   } else if (e.key === "+" || e.key === "=") {
     stepRowLength(1);
   } else if (e.key === "-" || e.key === "_") {

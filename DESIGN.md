@@ -39,8 +39,8 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 | Courier Prime | `--font-type` | Everything else: regular, **bold** for buttons, titles and the chosen tab, *italic* for subtitles |
 
 - Prompt titles fit their tile (`--chars`, see `.title`), with 96px (6rem) as the ceiling.
-- Labels (`.kind`, `.per-row-label`, settings `h3`, `dt`) are typed capitals at 13px with `0.06em` tracking, set by CSS from sentence-case text.
-- Buttons and tabs are sentence case: "Next", "Show answer", "Per row".
+- Labels (`.kind`, `.per-row-label`, settings `h3`) are typed capitals at 13px with `0.06em` tracking, set by CSS from sentence-case text.
+- Buttons and tabs are sentence case: "Next", "Keep screen on", "Per row".
 - Courier Prime has no ♯ or ♭, so `--font-type` falls back to Petaluma for those two glyphs. Always write real ♯ ♭ characters.
 - The fonts are self-hosted in `src/fonts/` (SIL Open Font License, licenses alongside) and precached by the service worker, so the app works offline. Don't load fonts from a CDN.
 
@@ -65,8 +65,7 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 | Per row | `.segmented` | The same treatment as the mode tabs. |
 | Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. |
 | Outline buttons | `.ghost` | Typed bold in a `--control-line` box. `aria-pressed` gets a heavy ink border. |
-| Reveal | `.reveal` | An underlined typed text button in `--ink-muted`. |
-| Settings | `.settings`, `.toggle`, `.switch` | Option tags are ruled boxes. The switch is a ruled checkbox crossed in ink. A five-line staff separates the sections. |
+| Settings | `.settings`, `.toggle` | Option tags are ruled boxes. A five-line staff separates the sections. |
 
 ## Motion
 

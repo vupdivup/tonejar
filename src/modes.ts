@@ -1,7 +1,6 @@
 import {
-  fmtChord, fmtKey, fmtNote, fmtNumeral, invert, keySignature, keyTonic, PITCH_LABELS,
-  progressionChords, relativeKey, scaleNotes, solfegePattern, solfegeSyllable, spellChord,
-  type KeyMode,
+  fmtKey, fmtNote, fmtNumeral, invert, keyTonic, PITCH_LABELS,
+  solfegePattern, solfegeSyllable, spellChord, type KeyMode,
 } from "./music";
 import type { Rng } from "./random";
 import type { Hands, ModeId, Settings } from "./settings";
@@ -17,8 +16,6 @@ export interface Prompt {
   title: string;
   subtitle?: string;
   sequence?: Chip[];
-  /** Answers that stay hidden until revealed (unless "always show" is on). */
-  reveal: { label: string; chips: Chip[] }[];
 }
 
 export interface Option<V> {
@@ -134,15 +131,7 @@ const keysMode: Mode = {
   render(id, s, rng) {
     const [chroma, mode] = id.split("|");
     const tonic = keyTonic(Number(chroma), mode as KeyMode, s.sixPref, rng);
-    const sig = keySignature(tonic, mode as KeyMode);
-    return {
-      kind: "Key",
-      title: fmtKey(tonic, mode as KeyMode),
-      reveal: [
-        { label: "Key signature", chips: chips(sig.length ? sig.map(fmtNote) : ["no ♯ or ♭"]) },
-        { label: "Relative key", chips: chips([relativeKey(tonic, mode as KeyMode)]) },
-      ],
-    };
+    return { kind: "Key", title: fmtKey(tonic, mode as KeyMode) };
   },
 };
 
@@ -158,17 +147,10 @@ const scalesMode: Mode = {
   render(id, s, rng) {
     const [chroma, type, hands, octaves] = id.split("|");
     const tonic = keyTonic(Number(chroma), type === "major" ? "major" : "minor", s.sixPref, rng);
-    const up = [...scaleNotes(tonic, type), tonic].map(fmtNote);
-    const reveal = [{ label: type === "melodic minor" ? "Ascending" : "Notes", chips: chips(up) }];
-    if (type === "melodic minor") {
-      const down = [...scaleNotes(tonic, "minor"), tonic].map(fmtNote).reverse();
-      reveal.push({ label: "Descending (natural minor)", chips: chips(down) });
-    }
     return {
       kind: "Scale",
       title: `${fmtNote(tonic)} ${labelOf(SCALE_TYPES, type).toLowerCase()}`,
       subtitle: `${labelOf(HANDS, hands as Hands)} · ${labelOf(OCTAVES, Number(octaves))}`,
-      reveal,
     };
   },
 };
@@ -195,7 +177,6 @@ const chordsMode: Mode = {
       kind: "Chord",
       title: chord.symbol,
       subtitle: inv === 0 ? "Root position" : `${labelOf(INVERSIONS, inv).replace(" (7ths)", "")} · ${voiced[0]} in the bass`,
-      reveal: [{ label: "Notes, bass up", chips: chips(voiced) }],
     };
   },
 };
@@ -214,7 +195,6 @@ const progressionsMode: Mode = {
       title: fmtKey(tonic, template.mode),
       subtitle: template.label,
       sequence: chips(template.numerals.map(fmtNumeral)),
-      reveal: [{ label: "Chords", chips: chips(progressionChords(tonic, template.numerals).map(fmtChord)) }],
     };
   },
 };
@@ -227,7 +207,6 @@ const solfegeMode: Mode = {
   render(id, s, rng) {
     const [chroma, length] = id.split("|");
     const tonic = keyTonic(Number(chroma), "major", s.sixPref, rng);
-    const scale = scaleNotes(tonic, "major");
     const positions = solfegePattern(Number(length), rng);
     return {
       kind: "Solfege · sing it, then play it",
@@ -237,10 +216,6 @@ const solfegeMode: Mode = {
         const { syllable, octave } = solfegeSyllable(p);
         return { text: syllable, octave };
       }),
-      reveal: [{
-        label: "Notes",
-        chips: positions.map((p) => ({ text: fmtNote(scale[((p % 7) + 7) % 7]), octave: solfegeSyllable(p).octave })),
-      }],
     };
   },
 };

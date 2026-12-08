@@ -8,7 +8,6 @@ export interface Settings {
   /** Pitch classes (C = 0) that any mode may use. */
   keys: number[];
   sixPref: SixPref;
-  alwaysShowAnswers: boolean;
   keyModes: KeyMode[];
   scaleTypes: string[];
   hands: Hands[];
@@ -27,7 +26,6 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: "keys",
   keys: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
   sixPref: "either",
-  alwaysShowAnswers: false,
   keyModes: ["major", "minor"],
   scaleTypes: ["major", "minor", "harmonic minor", "melodic minor"],
   hands: ["rh", "lh", "together"],

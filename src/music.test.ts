@@ -151,10 +151,7 @@ describe("modes", () => {
       for (const id of pool) {
         const prompt = mode.render(id, DEFAULT_SETTINGS, rng);
         expect(prompt.title).toBeTruthy();
-        for (const row of prompt.reveal) {
-          expect(row.chips.length).toBeGreaterThan(0);
-          for (const chip of row.chips) expect(chip.text).toBeTruthy();
-        }
+        for (const chip of prompt.sequence ?? []) expect(chip.text).toBeTruthy();
       }
     }
   });
