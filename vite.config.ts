@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  // Served from GitHub Pages at https://vupdivup.github.io/tonejar/
+  base: "/tonejar/",
   plugins: [
     VitePWA({
       // A new service worker activates on its own; the next page load gets the new version.
@@ -16,8 +18,8 @@ export default defineConfig({
         background_color: "#14161a",
         display: "standalone",
         orientation: "any",
-        start_url: "/",
-        scope: "/",
+        start_url: "./",
+        scope: "./",
         icons: [
           { src: "pwa-64x64.png", sizes: "64x64", type: "image/png" },
           { src: "pwa-192x192.png", sizes: "192x192", type: "image/png" },
