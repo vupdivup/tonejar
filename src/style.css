@@ -73,6 +73,8 @@
 
   color-scheme: light dark;
   font-family: var(--font-type);
+  /* Petaluma has no bold: never fake one for fallback ♯ ♭. */
+  font-synthesis: none;
   color: var(--ink);
   background: var(--ground);
   -webkit-text-size-adjust: 100%;
@@ -776,7 +778,7 @@ button {
   pointer-events: none;
 }
 
-/* Option tags: ruled boxes; a chosen one is recessed, ink-ruled and bold. */
+/* Option tags: ruled boxes; a chosen one is recessed and ink-ruled, at regular weight. */
 .toggle span {
   display: inline-block;
   min-height: 40px;
@@ -792,7 +794,6 @@ button {
   background: var(--surface-2);
   border-color: var(--ink);
   color: var(--ink);
-  font-weight: 700;
 }
 
 .toggle input:focus-visible + span {
