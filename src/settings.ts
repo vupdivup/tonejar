@@ -12,12 +12,20 @@ export interface Settings {
   chordQualities: string[];
   inversions: number[];
   progressions: string[];
-  solfegeLengths: number[];
-  /** How many items each row shows, per mode. */
+  /** Per mode: how many items each row shows, or for solfege how many notes its melody has. */
   counts: Record<ModeId, number>;
 }
 
-export const COUNT_OPTIONS = [1, 2, 3, 4, 6, 8];
+const ROW_COUNTS = [1, 2, 3, 4, 6, 8];
+
+/** The choices the count picker offers, per mode. Solfege patterns need at least 3 notes. */
+export const COUNT_OPTIONS: Record<ModeId, number[]> = {
+  keys: ROW_COUNTS,
+  scales: ROW_COUNTS,
+  chords: ROW_COUNTS,
+  progressions: ROW_COUNTS,
+  solfege: [3, 4, 5, 6, 7, 8],
+};
 
 export const DEFAULT_SETTINGS: Settings = {
   mode: "keys",
@@ -31,8 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
     "I-IV-V-I", "ii-V-I", "I-V-vi-IV", "I-vi-IV-V", "vi-IV-I-V", "blues",
     "i-iv-V-i", "minor-ii-V-i", "i-bVI-bIII-bVII", "andalusian",
   ],
-  solfegeLengths: [4, 5, 6],
-  counts: { keys: 4, scales: 2, chords: 4, progressions: 1, solfege: 1 },
+  counts: { keys: 4, scales: 2, chords: 4, progressions: 1, solfege: 5 },
 };
 
 const STORAGE_KEY = "tone-jar:settings:v1";
@@ -54,7 +61,7 @@ export function loadSettings(): Settings {
     // Merge per-mode counts so modes added later get their default.
     const counts = { ...DEFAULT_SETTINGS.counts };
     for (const [mode, n] of Object.entries(saved.counts ?? {})) {
-      if (mode in counts && COUNT_OPTIONS.includes(n)) counts[mode as ModeId] = n;
+      if (mode in counts && COUNT_OPTIONS[mode as ModeId].includes(n)) counts[mode as ModeId] = n;
     }
     merged.counts = counts;
     return merged as unknown as Settings;

@@ -21,7 +21,8 @@ const els = {
 
 // Static icons in the page shell; their controls keep text labels for screen readers.
 els.openSettings.insertAdjacentHTML("afterbegin", icon("gearSix"));
-$<HTMLElement>("per-row-label").insertAdjacentHTML("afterbegin", icon("rows"));
+const perRowLabel = $<HTMLElement>("per-row-label");
+perRowLabel.insertAdjacentHTML("afterbegin", icon("rows"));
 els.next.insertAdjacentHTML("beforeend", icon("arrowRight"));
 
 const settings: Settings = loadSettings();
@@ -34,7 +35,11 @@ let upcoming: Prompt[] = [];
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-const rowLength = () => settings.counts[settings.mode] ?? 1;
+/** The count picker's value for the current mode. */
+const count = () => settings.counts[settings.mode] ?? 1;
+const countOptions = () => COUNT_OPTIONS[settings.mode];
+/** Prompts per row: the count, unless the mode spends it on notes within one prompt. */
+const rowLength = () => (modeById(settings.mode).countsNotes ? 1 : count());
 
 // ---- Drawing ----
 
@@ -88,10 +93,13 @@ function renderTabs(): void {
 }
 
 function renderPerRow(): void {
-  els.perRow.innerHTML = COUNT_OPTIONS.map(
+  const unit = modeById(settings.mode).countsNotes ? "Notes" : "Per row";
+  perRowLabel.title = unit;
+  perRowLabel.querySelector(".visually-hidden")!.textContent = unit;
+  els.perRow.innerHTML = countOptions().map(
     (n) =>
-      `<button type="button" data-count="${n}" aria-pressed="${n === rowLength()}"
-        aria-label="${n} per row">${n}</button>`,
+      `<button type="button" data-count="${n}" aria-pressed="${n === count()}"
+        aria-label="${n} ${unit.toLowerCase()}">${n}</button>`,
   ).join("");
 }
 
@@ -211,19 +219,20 @@ function setMode(id: ModeId): void {
   restart();
 }
 
-/** Changes how many items a row has, and redraws so the change shows at once. */
-function setRowLength(n: number): void {
-  if (!COUNT_OPTIONS.includes(n) || n === rowLength()) return;
+/** Changes the count (row length, or solfege notes), and redraws so the change shows at once. */
+function setCount(n: number): void {
+  if (!countOptions().includes(n) || n === count()) return;
   settings.counts[settings.mode] = n;
   saveSettings(settings);
   renderPerRow();
   restart();
 }
 
-function stepRowLength(direction: 1 | -1): void {
-  const i = COUNT_OPTIONS.indexOf(rowLength());
-  const next = COUNT_OPTIONS[Math.min(Math.max(i + direction, 0), COUNT_OPTIONS.length - 1)];
-  if (next !== undefined) setRowLength(next);
+function stepCount(direction: 1 | -1): void {
+  const options = countOptions();
+  const i = options.indexOf(count());
+  const next = options[Math.min(Math.max(i + direction, 0), options.length - 1)];
+  if (next !== undefined) setCount(next);
 }
 
 function onSettingsChanged(): void {
@@ -246,7 +255,7 @@ els.next.addEventListener("click", advance);
 
 els.perRow.addEventListener("click", (e) => {
   const button = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-count]");
-  if (button) setRowLength(Number(button.dataset.count));
+  if (button) setCount(Number(button.dataset.count));
 });
 
 els.card.addEventListener("click", (e) => {
@@ -299,9 +308,9 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "ArrowRight") {
     advance();
   } else if (e.key === "+" || e.key === "=") {
-    stepRowLength(1);
+    stepCount(1);
   } else if (e.key === "-" || e.key === "_") {
-    stepRowLength(-1);
+    stepCount(-1);
   } else if (/^[1-9]$/.test(e.key) && MODES[Number(e.key) - 1]) {
     setMode(MODES[Number(e.key) - 1].id);
   }
