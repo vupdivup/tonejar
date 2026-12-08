@@ -29,7 +29,7 @@ There are two themes, chosen by `prefers-color-scheme`. **Paper** (light) is the
 | `--stamp` | `#9a3b2e` | `#d77a66` | A single small accent mark |
 | `--binder` | `#1d1b17` | `#5c564d` | Comb-binding slots (decoration only) |
 
-Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `--rule-heavy` underline. A pressed outline button gets a `--rule-heavy` ink border. A chosen option tag in settings is bold, with an ink border, on `--surface-2`.
+Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `--rule-heavy` underline. A chosen option tag in settings is bold, with an ink border, on `--surface-2`.
 
 ## Type
 
@@ -41,7 +41,7 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 
 - Prompt titles fit their tile (`--chars`, see `.title`), with 96px (6rem) as the ceiling.
 - Labels (`.kind`, `.per-row-label`, settings `h3`) are typed capitals at 13px with `0.06em` tracking, set by CSS from sentence-case text.
-- Buttons and tabs are sentence case: "Next", "Keep screen on", "Per row".
+- Buttons and tabs are sentence case: "Next", "Per row".
 - Courier Prime has no ♯ or ♭, so `--font-type` falls back to Petaluma for those two glyphs. Always write real ♯ ♭ characters.
 - The fonts are self-hosted in `src/fonts/` (SIL Open Font License, licenses alongside) and precached by the service worker, so the app works offline. Don't load fonts from a CDN.
 
@@ -65,7 +65,7 @@ Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `-
 | Mode tabs | `.tabs`, `.tab` | Typed index tabs on a `--rule` hairline. The chosen one is bold with a heavy underline. |
 | Per row | `.segmented` | The same treatment as the mode tabs. |
 | Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. |
-| Outline buttons | `.ghost` | Typed bold in a `--control-line` box. `aria-pressed` gets a heavy ink border. |
+| Outline buttons | `.ghost` | Typed bold in a `--control-line` box. |
 | Settings | `.settings`, `.toggle` | Option tags are ruled boxes. A five-line staff separates the sections. |
 
 ## Motion

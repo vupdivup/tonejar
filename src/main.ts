@@ -13,7 +13,6 @@ const els = {
   upcoming: $<HTMLElement>("upcoming"),
   next: $<HTMLButtonElement>("next"),
   perRow: $<HTMLElement>("per-row"),
-  wake: $<HTMLButtonElement>("wake"),
   openSettings: $<HTMLButtonElement>("open-settings"),
   dialog: $<HTMLDialogElement>("settings"),
   settingsBody: $<HTMLElement>("settings-body"),
@@ -304,39 +303,29 @@ document.addEventListener("keydown", (e) => {
 
 // ---- Screen wake lock (keeps the screen on while practising) ----
 
-let wakeLock: WakeLockSentinel | null = null;
-let wantWake = false;
+// Always on: the app is read at the piano, hands busy, so the screen must not sleep.
 
-function renderWake(): void {
-  const on = wakeLock !== null;
-  els.wake.setAttribute("aria-pressed", String(on));
-  els.wake.textContent = on ? "Screen stays on" : "Keep screen on";
-}
+let wakeLock: WakeLockSentinel | null = null;
 
 async function acquireWake(): Promise<void> {
+  if (wakeLock || document.visibilityState !== "visible") return;
   try {
     wakeLock = await navigator.wakeLock.request("screen");
     wakeLock.addEventListener("release", () => {
       wakeLock = null;
-      renderWake();
     });
   } catch {
-    wantWake = false;
+    // Not allowed yet (some browsers want a user gesture); retried on the next tap.
   }
-  renderWake();
 }
 
 if ("wakeLock" in navigator) {
-  els.wake.hidden = false;
-  els.wake.addEventListener("click", async () => {
-    wantWake = !wantWake;
-    if (wantWake) await acquireWake();
-    else await wakeLock?.release();
-  });
+  void acquireWake();
   // The browser drops the lock when the tab is hidden; take it back on return.
-  document.addEventListener("visibilitychange", () => {
-    if (wantWake && !wakeLock && document.visibilityState === "visible") void acquireWake();
-  });
+  document.addEventListener("visibilitychange", () => void acquireWake());
+  // Fallback for browsers that only grant the lock after a user gesture.
+  document.addEventListener("pointerdown", () => void acquireWake());
+  document.addEventListener("keydown", () => void acquireWake());
 }
 
 // ---- Start ----
