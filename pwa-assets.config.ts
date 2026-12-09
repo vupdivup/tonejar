@@ -1,13 +1,15 @@
-import { defineConfig, minimal2023Preset } from "@vite-pwa/assets-generator/config";
+import { defineConfig } from "@vite-pwa/assets-generator/config";
 
-// Generates the PNG icons (favicon, PWA 64/192/512, maskable, apple-touch) from public/icon.svg.
-// Run with `npm run icons` after changing the SVG; the output is committed.
+// Generates the browser-tab icons (favicon.ico, PWA 64) from public/icon.svg, which keeps the
+// cover's heavy rule so it holds its edge on a pale tab bar. The home-screen icons come from
+// public/icon-launcher.svg via pwa-assets.launcher.config.ts. Run both with `npm run icons` after
+// changing either SVG; the output is committed.
 export default defineConfig({
   headLinkOptions: { preset: "2023" },
   preset: {
-    ...minimal2023Preset,
-    maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: "#f4eee1" } },
-    apple: { ...minimal2023Preset.apple, resizeOptions: { background: "#f4eee1" } },
+    transparent: { sizes: [64], favicons: [[48, "favicon.ico"]] },
+    maskable: { sizes: [] },
+    apple: { sizes: [] },
   },
   images: ["public/icon.svg"],
 });
