@@ -53,7 +53,7 @@ Icons replace words only where they cut clutter and the meaning is plain.
 - Icons are drawn in `currentColor`, so they follow `--ink`, `--ink-muted` and `--on-fill` in both themes. They are 24px by default (`.icon`), 22px in the tabs and 26px on Next.
 - Icons are decorative (`aria-hidden`). The control must still have a name: a visible label, `aria-label`, or visually hidden text (`.visually-hidden`). An icon-only control also gets a `title`.
 - Where an icon appears today: Settings (gear, icon only), the mode tabs (above the label, hidden on screens shorter than 500px), Per row and Filters (rows and funnel icons in place of the label) and Next (arrow after the word). The mode tabs keep their labels, because an icon alone can't say "Solfege".
-- The app icon (`public/icon.svg`) is the Next board: `--fill` ink with a cream inner rule and "TJ" in Fraunces Black Italic, drawn as outlines (the font itself is no longer bundled). After changing it, run `npm run icons`.
+- The app icon (`public/icon.svg`) is a bound page inside the cover's heavy rule: three comb slots along the left, and Phosphor's `music-note` filling the page. It is the one place the Fill weight is used, because a Light line is under half a pixel at 16px. The SVG is Paper, and a `prefers-color-scheme` media query inside it switches it to Night, so the browser tab follows the theme. The PNGs `npm run icons` makes from it are always Paper, padded in `--surface` cream. After changing the SVG, run `npm run icons`.
 
 ## Space, rules, radius
 
