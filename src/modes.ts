@@ -1,5 +1,5 @@
 import {
-  fmtKey, fmtNote, fmtNumeral, invert, keyTonic, PITCH_LABELS,
+  fmtKey, fmtNote, fmtNumeral, invert, isChurchMode, keyTonic, modeTonic, PITCH_LABELS,
   solfegePattern, solfegeSyllable, spellChord, type KeyMode,
 } from "./music";
 import type { Rng } from "./random";
@@ -66,6 +66,14 @@ const SCALE_TYPES: Option<string>[] = [
   { value: "melodic minor", label: "Melodic" },
 ];
 
+const CHURCH_MODE_OPTIONS: Option<string>[] = [
+  { value: "dorian", label: "Dorian" },
+  { value: "phrygian", label: "Phrygian" },
+  { value: "lydian", label: "Lydian" },
+  { value: "mixolydian", label: "Mixolydian" },
+  { value: "locrian", label: "Locrian" },
+];
+
 const QUALITIES: (Option<string> & { size: number })[] = [
   { value: "M", label: "Major", size: 3 },
   { value: "m", label: "Minor", size: 3 },
@@ -126,10 +134,17 @@ const keysMode: Mode = {
 const scalesMode: Mode = {
   id: "scales",
   label: "Scales",
-  groups: [{ setting: "scaleTypes", label: "Scale types", options: SCALE_TYPES }],
+  groups: [
+    { setting: "scaleTypes", label: "Scale types", options: SCALE_TYPES },
+    { setting: "scaleTypes", label: "Modes", options: CHURCH_MODE_OPTIONS },
+  ],
   pool: (s) => product(s.keys, s.scaleTypes),
   render(id, s, rng) {
     const [chroma, type] = id.split("|");
+    if (isChurchMode(type)) {
+      const tonic = modeTonic(Number(chroma), type, s.sixPref, rng);
+      return { kind: "Scale", title: `${fmtNote(tonic)} ${labelOf(CHURCH_MODE_OPTIONS, type)}` };
+    }
     const tonic = keyTonic(Number(chroma), type === "major" ? "major" : "minor", s.sixPref, rng);
     return {
       kind: "Scale",
