@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "icons": "pwa-assets-generator"
+    "icons": "pwa-assets-generator && pwa-assets-generator --config pwa-assets.launcher.config.ts"
   },
   "dependencies": {
     "tonal": "^6.19.1"
