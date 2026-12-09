@@ -30,6 +30,38 @@ export function keyTonic(chroma: number, mode: KeyMode, pref: SixPref, rng: Rng 
   return pick(spelling, rng);
 }
 
+/** Church modes other than major (Ionian) and minor (Aeolian): the interval from the parent major's tonic. */
+export const CHURCH_MODES = {
+  dorian: "2M",
+  phrygian: "3M",
+  lydian: "4P",
+  mixolydian: "5P",
+  locrian: "7M",
+} as const;
+export type ChurchMode = keyof typeof CHURCH_MODES;
+
+export const isChurchMode = (type: string): type is ChurchMode => type in CHURCH_MODES;
+
+/**
+ * Spells a mode's tonic from its parent major key, so it takes the fewest
+ * accidentals: E♭ Dorian (parent D♭), not D♯ Dorian (parent C♯). When the
+ * parent is F♯/G♭ the six-accidental preference decides, unless one side
+ * would need a tonic like E♯ or C♭.
+ */
+export function modeTonic(chroma: number, mode: ChurchMode, pref: SixPref, rng: Rng = Math.random): string {
+  const interval = CHURCH_MODES[mode];
+  const parentChroma = (chroma - Note.chroma(Note.transpose("C", interval))! + 12) % 12;
+  const parent = MAJOR_TONICS[parentChroma];
+  if (typeof parent === "string") return Note.transpose(parent, interval);
+  const [sharp, flat] = parent.map((p) => Note.transpose(p, interval));
+  const odd = (n: string) => ["E#", "B#", "Cb", "Fb"].includes(n);
+  if (odd(sharp)) return flat;
+  if (odd(flat)) return sharp;
+  if (pref === "sharp") return sharp;
+  if (pref === "flat") return flat;
+  return pick([sharp, flat], rng);
+}
+
 /** "Bb" → "B♭", "F##" → "F♯♯". */
 export function fmtNote(name: string): string {
   return name.charAt(0) + name.slice(1).replace(/#/g, "♯").replace(/b/g, "♭");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  fmtChord, fmtNumeral, invert, keySignature, keyTonic, progressionChords, relativeKey,
+  fmtChord, fmtNumeral, invert, keySignature, keyTonic, modeTonic, progressionChords, relativeKey,
   SOLFEGE_HIGH, SOLFEGE_LOW, solfegePattern, solfegeSyllable, spellChord,
 } from "./music";
 import { MODES } from "./modes";
@@ -29,6 +29,37 @@ describe("key spelling", () => {
     expect(keyTonic(6, "major", "flat")).toBe("Gb");
     expect(keyTonic(3, "minor", "sharp")).toBe("D#");
     expect(keyTonic(3, "minor", "flat")).toBe("Eb");
+  });
+
+  it("spells mode tonics from the parent major key", () => {
+    expect(modeTonic(3, "dorian", "either")).toBe("Eb"); // parent D♭, not C♯
+    expect(modeTonic(1, "dorian", "either")).toBe("C#"); // parent B, not C♭
+    expect(modeTonic(8, "phrygian", "either")).toBe("G#"); // parent E
+    expect(modeTonic(5, "lydian", "either")).toBe("F");
+    expect(modeTonic(10, "lydian", "either")).toBe("Bb"); // parent F
+    expect(modeTonic(1, "mixolydian", "either")).toBe("Db"); // parent G♭/F♯: preference decides
+    expect(modeTonic(1, "mixolydian", "sharp")).toBe("C#");
+    expect(modeTonic(4, "locrian", "either")).toBe("E"); // parent F
+    expect(modeTonic(1, "locrian", "either")).toBe("C#"); // parent D, not D♭ locrian
+  });
+
+  it("avoids E♯ and C♭ tonics when the parent has six accidentals", () => {
+    for (const pref of ["sharp", "flat", "either"] as const) {
+      expect(modeTonic(5, "locrian", pref)).toBe("F"); // not E♯ (parent F♯)
+      expect(modeTonic(11, "lydian", pref)).toBe("B"); // not C♭ (parent G♭)
+    }
+    expect(modeTonic(8, "dorian", "sharp")).toBe("G#");
+    expect(modeTonic(8, "dorian", "flat")).toBe("Ab");
+  });
+
+  it("never spells a mode tonic awkwardly", () => {
+    for (const mode of ["dorian", "phrygian", "lydian", "mixolydian", "locrian"] as const) {
+      for (let chroma = 0; chroma < 12; chroma++) {
+        for (const pref of ["sharp", "flat", "either"] as const) {
+          expect(modeTonic(chroma, mode, pref)).toMatch(/^(?![EB]#|[CF]b)[A-G][#b]?$/);
+        }
+      }
+    }
   });
 
   it("lists key signatures in order", () => {
@@ -154,6 +185,15 @@ describe("modes", () => {
         for (const chip of prompt.sequence ?? []) expect(chip.text).toBeTruthy();
       }
     }
+  });
+
+  it("renders modes but leaves them out of the default scale pool", () => {
+    const scales = MODES.find((m) => m.id === "scales")!;
+    expect(scales.pool(DEFAULT_SETTINGS)).toHaveLength(12 * 4);
+    const settings = { ...DEFAULT_SETTINGS, scaleTypes: ["dorian", "lydian"] };
+    expect(scales.pool(settings)).toHaveLength(12 * 2);
+    expect(scales.render("3|dorian", settings).title).toBe("E♭ Dorian");
+    expect(scales.render("0|harmonic minor", settings).title).toBe("C harmonic");
   });
 
   it("only offers 3rd inversions for seventh chords", () => {
