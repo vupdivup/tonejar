@@ -30,10 +30,25 @@ export interface OptionGroup {
   options: Option<string | number>[];
 }
 
+/**
+ * A high-level filter shown under the prompt: a named set of values of one array
+ * setting (e.g. "Modes" = the five church modes in scaleTypes). Its state is derived
+ * from the setting, so it always agrees with the options in the settings panel.
+ */
+export interface Filter {
+  setting: keyof Settings;
+  label: string;
+  values: (string | number)[];
+}
+
+export type FilterState = "on" | "off" | "mixed";
+
 export interface Mode {
   id: ModeId;
   label: string;
   groups: OptionGroup[];
+  /** High-level filters, shown on the practice screen. */
+  filters: Filter[];
   /** The count picker sets the notes in one prompt instead of the prompts in a row. */
   countsNotes?: boolean;
   /** Every combination the current settings allow, as string ids. */
@@ -123,6 +138,10 @@ const keysMode: Mode = {
   id: "keys",
   label: "Keys",
   groups: [{ setting: "keyModes", label: "Major / minor", options: KEY_MODE_OPTIONS }],
+  filters: [
+    { setting: "keyModes", label: "Major", values: ["major"] },
+    { setting: "keyModes", label: "Minor", values: ["minor"] },
+  ],
   pool: (s) => product(s.keys, s.keyModes),
   render(id, s, rng) {
     const [chroma, mode] = id.split("|");
@@ -137,6 +156,11 @@ const scalesMode: Mode = {
   groups: [
     { setting: "scaleTypes", label: "Scale types", options: SCALE_TYPES },
     { setting: "scaleTypes", label: "Modes", options: CHURCH_MODE_OPTIONS },
+  ],
+  filters: [
+    { setting: "scaleTypes", label: "Major", values: ["major"] },
+    { setting: "scaleTypes", label: "Minor", values: ["minor", "harmonic minor", "melodic minor"] },
+    { setting: "scaleTypes", label: "Modes", values: CHURCH_MODE_OPTIONS.map((o) => o.value) },
   ],
   pool: (s) => product(s.keys, s.scaleTypes),
   render(id, s, rng) {
@@ -159,6 +183,12 @@ const chordsMode: Mode = {
   groups: [
     { setting: "chordQualities", label: "Chord qualities", options: QUALITIES },
     { setting: "inversions", label: "Inversions", options: INVERSIONS },
+  ],
+  filters: [
+    { setting: "chordQualities", label: "Triads", values: QUALITIES.filter((q) => q.size === 3).map((q) => q.value) },
+    { setting: "chordQualities", label: "7ths", values: QUALITIES.filter((q) => q.size === 4).map((q) => q.value) },
+    // Off leaves root position: the inversions are the extra work.
+    { setting: "inversions", label: "Inversions", values: [1, 2, 3] },
   ],
   pool: (s) =>
     s.keys.flatMap((chroma) =>
@@ -183,6 +213,11 @@ const progressionsMode: Mode = {
   id: "progressions",
   label: "Progressions",
   groups: [{ setting: "progressions", label: "Progressions", options: TEMPLATES.map((t) => ({ value: t.id, label: t.label })) }],
+  filters: (["major", "minor"] as const).map((key) => ({
+    setting: "progressions",
+    label: key === "major" ? "Major" : "Minor",
+    values: TEMPLATES.filter((t) => t.mode === key).map((t) => t.id),
+  })),
   pool: (s) => product(s.keys, TEMPLATES.filter((t) => s.progressions.includes(t.id)).map((t) => t.id)),
   render(id, s, rng) {
     const [chroma, templateId] = id.split("|");
@@ -201,6 +236,7 @@ const solfegeMode: Mode = {
   id: "solfege",
   label: "Solfege",
   groups: [],
+  filters: [],
   countsNotes: true,
   pool: (s) => s.keys.map(String),
   render(id, s, rng) {
@@ -221,3 +257,32 @@ const solfegeMode: Mode = {
 export const MODES: Mode[] = [keysMode, scalesMode, chordsMode, progressionsMode, solfegeMode];
 
 export const modeById = (id: ModeId): Mode => MODES.find((m) => m.id === id) ?? MODES[0];
+
+// ---- Filters ----
+
+const selectedValues = (s: Settings, f: Filter) => s[f.setting] as unknown as (string | number)[];
+
+/** How many of a filter's values are selected. */
+export function filterCount(s: Settings, f: Filter): number {
+  const selected = selectedValues(s, f);
+  return f.values.filter((v) => selected.includes(v)).length;
+}
+
+export function filterState(s: Settings, f: Filter): FilterState {
+  const n = filterCount(s, f);
+  return n === 0 ? "off" : n === f.values.length ? "on" : "mixed";
+}
+
+/** The settings after tapping a filter: "on" clears its values, "off" or "mixed" selects them all. */
+export function toggleFilter(s: Settings, f: Filter): Settings {
+  const selected = selectedValues(s, f);
+  const next = filterState(s, f) === "on"
+    ? selected.filter((v) => !f.values.includes(v))
+    : [...selected, ...f.values.filter((v) => !selected.includes(v))];
+  return { ...s, [f.setting]: next };
+}
+
+/** True when tapping the filter would leave a mode that can draw prompts with nothing to draw. */
+export function filterLocked(s: Settings, mode: Mode, f: Filter): boolean {
+  return mode.pool(s).length > 0 && mode.pool(toggleFilter(s, f)).length === 0;
+}
