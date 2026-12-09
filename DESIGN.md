@@ -29,7 +29,7 @@ There are two themes, chosen by `prefers-color-scheme`. **Paper** (light) is the
 | `--stamp` | `#9a3b2e` | `#d77a66` | A single small accent mark |
 | `--binder` | `#1d1b17` | `#5c564d` | Comb-binding slots (decoration only) |
 
-Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `--rule-heavy` underline. A chosen option tag in settings keeps regular weight, with `--ink` text and an ink border on `--surface-2`.
+Selection is never a solid fill. A chosen tab or count is bold `--ink` with a `--rule-heavy` underline. A chosen option tag in settings keeps regular weight, with `--ink` text and an ink border on `--surface-2`. Filters, where any number can be on, use a ticked box instead (see Filters below), so several on at once never join into one heavy bar.
 
 ## Type
 
@@ -52,7 +52,7 @@ Icons replace words only where they cut clutter and the meaning is plain.
 - `src/icons.ts` imports each icon the app uses as raw SVG, so Vite bundles it and it works offline. Add an icon there, then render it with `icon(name)`.
 - Icons are drawn in `currentColor`, so they follow `--ink`, `--ink-muted` and `--on-fill` in both themes. They are 24px by default (`.icon`), 22px in the tabs and 26px on Next.
 - Icons are decorative (`aria-hidden`). The control must still have a name: a visible label, `aria-label`, or visually hidden text (`.visually-hidden`). An icon-only control also gets a `title`.
-- Where an icon appears today: Settings (gear, icon only), the mode tabs (above the label, hidden on screens shorter than 500px), Per row and Filters (rows and funnel icons in place of the label) and Next (arrow after the word). The mode tabs keep their labels, because an icon alone can't say "Solfege".
+- Where an icon appears today: Settings (gear, icon only), the mode tabs (above the label, hidden on screens shorter than 500px), Per row and Filters (rows and funnel icons in place of the label; the funnel is dropped below 400px), the filter checkboxes (`square`, `check-square`, `minus-square`, 20px, 18px below 400px) and Next (arrow after the word). The mode tabs keep their labels, because an icon alone can't say "Solfege".
 - The app icon (`public/icon.svg`) is a bound page inside the cover's heavy rule: three comb slots along the left, and Phosphor's `music-note` filling the page. It is the one place the Fill weight is used, because a Light line is under half a pixel at 16px. The SVG is Paper, and a `prefers-color-scheme` media query inside it switches it to Night, so the browser tab follows the theme. The PNGs `npm run icons` makes from it are always Paper, padded in `--surface` cream. After changing the SVG, run `npm run icons`.
 
 ## Space, rules, radius
@@ -72,7 +72,7 @@ Icons replace words only where they cut clutter and the meaning is plain.
 | Multi-item row | `.row.multi .tile` | Recessed `--surface-2` tiles, numbered with typed numerals at the top left. |
 | Chips | `.chips`, `.chip` | Hand-lettered on `--surface-2`, with octave dots for solfege. On landscape tablets a lone 12-bar blues in the frame sits beside its key. |
 | Mode tabs | `.tabs`, `.tab` | Typed index tabs on a `--rule` hairline, each with its icon above the label. The chosen one is bold with a heavy underline. |
-| Filters | `.filter-bar`, `.filters .filter` | The mode's high-level filters (Triads, 7ths, Modes…) in the footer: a funnel icon in place of the label, then the same treatment as Per row, except that any number can be on. Each stands for several options in settings: on when all of them are chosen, off when none are, and mixed (dashed underline plus a typed count such as "2/3") in between. Tapping one redraws the row. A filter that would leave nothing to draw can't be turned off. Solfege has none, so the bar is hidden. Controls stay in the footer: the sheet holds only the prompt. |
+| Filters | `.filter-bar`, `.filters .filter` | The mode's high-level filters (Triads, 7ths, Modes…) in the footer: a funnel icon in place of the label, then one typed checkbox per filter, since any number can be on: a Phosphor box before the word, ticked when on, a dash when mixed, empty when off. On and mixed are `--ink`, off is `--ink-muted`; all stay regular weight with no underline, a tier quieter than Per row. Each stands for several options in settings: on when all of them are chosen, off when none are, and mixed (the dash plus a typed count such as "2/3") in between. Tapping one redraws the row. A filter that would leave nothing to draw can't be turned off. Solfege has none, so the bar is hidden. Controls stay in the footer: the sheet holds only the prompt. |
 | Per row | `.per-row-label`, `.segmented` | A rows icon in place of the label, then the same treatment as the mode tabs. |
 | Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. The word, then an arrow. Up to 960px wide it spans the screen under Filters and Per row, nearest the thumb; wider, tablets included, the footer is one row: Per row, Next, then Filters. The keyboard hint shows only with a fine pointer, on its own line below. |
 | Outline buttons | `.ghost`, `.ghost.icon-button` | Typed bold in a `--control-line` box. Settings is an icon-only, `--space-12` square. |
