@@ -61,9 +61,9 @@ const KEY_MODE_OPTIONS: Option<KeyMode>[] = [
 
 const SCALE_TYPES: Option<string>[] = [
   { value: "major", label: "Major" },
-  { value: "minor", label: "Natural minor" },
-  { value: "harmonic minor", label: "Harmonic minor" },
-  { value: "melodic minor", label: "Melodic minor" },
+  { value: "minor", label: "Minor" },
+  { value: "harmonic minor", label: "Harmonic" },
+  { value: "melodic minor", label: "Melodic" },
 ];
 
 const QUALITIES: (Option<string> & { size: number })[] = [
@@ -78,10 +78,10 @@ const QUALITIES: (Option<string> & { size: number })[] = [
 ];
 
 const INVERSIONS: Option<number>[] = [
-  { value: 0, label: "Root position" },
-  { value: 1, label: "1st inversion" },
-  { value: 2, label: "2nd inversion" },
-  { value: 3, label: "3rd inversion (7ths)" },
+  { value: 0, label: "Root" },
+  { value: 1, label: "1st" },
+  { value: 2, label: "2nd" },
+  { value: 3, label: "3rd (7ths)" },
 ];
 
 interface Template {
@@ -159,7 +159,7 @@ const chordsMode: Mode = {
     return {
       kind: "Chord",
       title: chord.symbol,
-      subtitle: inv === 0 ? "Root position" : `${labelOf(INVERSIONS, inv).replace(" (7ths)", "")} · ${voiced[0]} in the bass`,
+      subtitle: inv === 0 ? "Root position" : `${labelOf(INVERSIONS, inv).replace(" (7ths)", "")} inv · ${voiced[0]} bass`,
     };
   },
 };
@@ -192,7 +192,7 @@ const solfegeMode: Mode = {
     const tonic = keyTonic(Number(id), "major", s.sixPref, rng);
     const positions = solfegePattern(s.counts.solfege, rng);
     return {
-      kind: "Solfege · sing it, then play it",
+      kind: "Solfege",
       title: fmtKey(tonic, "major"),
       subtitle: `Do = ${fmtNote(tonic)}`,
       sequence: positions.map((p) => {
