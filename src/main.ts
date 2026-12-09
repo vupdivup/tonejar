@@ -110,11 +110,12 @@ function renderFilters(): void {
       const state = filterState(settings, f);
       const pressed = state === "on" ? "true" : state === "off" ? "false" : "mixed";
       const locked = filterLocked(settings, mode, f);
+      const box = icon(state === "on" ? "checkSquare" : state === "off" ? "square" : "minusSquare");
       const part = state === "mixed"
-        ? ` <span class="part" aria-hidden="true">${filterCount(settings, f)}/${f.values.length}</span>`
+        ? `<span class="part" aria-hidden="true">${filterCount(settings, f)}/${f.values.length}</span>`
         : "";
       return `<button type="button" class="filter" data-filter="${i}" aria-pressed="${pressed}"
-        ${locked ? `aria-disabled="true" title="At least one must stay on"` : ""}>${esc(f.label)}${part}</button>`;
+        ${locked ? `aria-disabled="true" title="At least one must stay on"` : ""}>${box}<span>${esc(f.label)}</span>${part}</button>`;
     })
     .join("");
 }

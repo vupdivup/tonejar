@@ -736,7 +736,7 @@ button {
   border-bottom-color: var(--ink);
 }
 
-/* ---- Filters: the same typed tabs, but any number can be on ---- */
+/* ---- Filters: typed checkboxes, since any number can be on ---- */
 
 .filter-bar {
   display: flex;
@@ -748,20 +748,39 @@ button {
   display: none;
 }
 
+.filters {
+  display: inline-flex;
+  min-width: 0;
+}
+
+/* A Phosphor box before each word: ticked when on, a dash when mixed, empty when off.
+   No underline or bold, so several on at once stay quieter than Per row. */
 .filters .filter {
   flex: 0 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-2);
+  min-height: var(--space-12);
   padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-0);
+  background: transparent;
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
-/* Partly on: a broken underline, and how many of its options are on. */
+.filters .filter[aria-pressed="true"],
 .filters .filter[aria-pressed="mixed"] {
-  border-bottom-style: dashed;
+  color: var(--ink);
 }
 
+.filter .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Partly on: how many of its options are on. */
 .filter .part {
   font-size: 13px;
   font-weight: 400;
@@ -772,9 +791,21 @@ button {
   cursor: default;
 }
 
+/* Narrow phones: the boxes already say "filter", so the funnel goes (its name stays for
+   screen readers), and the boxes tuck in so Chords with a count fits at 360px. */
 @media (max-width: 400px) {
+  .filter-bar > .per-row-label {
+    display: none;
+  }
+
   .filters .filter {
-    padding: 0 var(--space-2);
+    gap: var(--space-1);
+    padding: 0 6px;
+  }
+
+  .filter .icon {
+    width: 18px;
+    height: 18px;
   }
 }
 
