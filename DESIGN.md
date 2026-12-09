@@ -52,7 +52,7 @@ Icons replace words only where they cut clutter and the meaning is plain.
 - `src/icons.ts` imports each icon the app uses as raw SVG, so Vite bundles it and it works offline. Add an icon there, then render it with `icon(name)`.
 - Icons are drawn in `currentColor`, so they follow `--ink`, `--ink-muted` and `--on-fill` in both themes. They are 24px by default (`.icon`), 22px in the tabs and 26px on Next.
 - Icons are decorative (`aria-hidden`). The control must still have a name: a visible label, `aria-label`, or visually hidden text (`.visually-hidden`). An icon-only control also gets a `title`.
-- Where an icon appears today: Settings (gear, icon only), the mode tabs (above the label, hidden on screens shorter than 500px), Per row (icon in place of the label) and Next (arrow after the word). The mode tabs keep their labels, because an icon alone can't say "Solfege".
+- Where an icon appears today: Settings (gear, icon only), the mode tabs (above the label, hidden on screens shorter than 500px), Per row and Filters (rows and funnel icons in place of the label) and Next (arrow after the word). The mode tabs keep their labels, because an icon alone can't say "Solfege".
 - The app icon (`public/icon.svg`) is the Next board: `--fill` ink with a cream inner rule and "TJ" in Fraunces Black Italic, drawn as outlines (the font itself is no longer bundled). After changing it, run `npm run icons`.
 
 ## Space, rules, radius
@@ -70,11 +70,11 @@ Icons replace words only where they cut clutter and the meaning is plain.
 | Frame | `.card`, `.card::before` | A heavy ink rule, with a light inner rule `--space-2` inside it (dropped below 400px). The kind (`.card > .kind:first-child`) sits on the top rule. One frame per screen, never nested. |
 | Prompt | `.title`, `.subtitle` | Hand-lettered title. The subtitle is typed italic in `--ink-muted`. |
 | Multi-item row | `.row.multi .tile` | Recessed `--surface-2` tiles, numbered with typed numerals at the top left. |
-| Chips | `.chips`, `.chip` | Hand-lettered on `--surface-2`, with octave dots for solfege. |
-| Up next | `.upcoming` | The same row at `--opacity-quiet`, smaller, with no tiles. On landscape tablets it leaves out a 12-bar blues' chords, and a lone 12-bar blues in the frame sits beside its key. |
+| Chips | `.chips`, `.chip` | Hand-lettered on `--surface-2`, with octave dots for solfege. On landscape tablets a lone 12-bar blues in the frame sits beside its key. |
 | Mode tabs | `.tabs`, `.tab` | Typed index tabs on a `--rule` hairline, each with its icon above the label. The chosen one is bold with a heavy underline. |
+| Filters | `.filter-bar`, `.filters .filter` | The mode's high-level filters (Triads, 7ths, Modes…) in the footer: a funnel icon in place of the label, then the same treatment as Per row, except that any number can be on. Each stands for several options in settings: on when all of them are chosen, off when none are, and mixed (dashed underline plus a typed count such as "2/3") in between. Tapping one redraws the row. A filter that would leave nothing to draw can't be turned off. Solfege has none, so the bar is hidden. Controls stay in the footer: the sheet holds only the prompt. |
 | Per row | `.per-row-label`, `.segmented` | A rows icon in place of the label, then the same treatment as the mode tabs. |
-| Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. The word, then an arrow. Up to 960px wide it spans the screen under Per row; wider, tablets included, it sits in one row with Per row. The keyboard hint shows only with a fine pointer. |
+| Next | `.next` | A `--fill` board with a `--rule-light` inner rule inset `--space-2`, echoing the frame. The word, then an arrow. Up to 960px wide it spans the screen under Filters and Per row, nearest the thumb; wider, tablets included, the footer is one row: Per row, Next, then Filters. The keyboard hint shows only with a fine pointer, on its own line below. |
 | Outline buttons | `.ghost`, `.ghost.icon-button` | Typed bold in a `--control-line` box. Settings is an icon-only, `--space-12` square. |
 | Settings | `.settings`, `.toggle` | Option tags are ruled boxes. A five-line staff separates the sections. |
 

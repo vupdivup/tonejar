@@ -1,6 +1,9 @@
 import "./style.css";
 import { icon, MODE_ICONS } from "./icons";
-import { KEY_OPTIONS, MODES, modeById, type Chip, type Option, type Prompt } from "./modes";
+import {
+  filterCount, filterLocked, filterState, KEY_OPTIONS, MODES, modeById, toggleFilter,
+  type Chip, type Option, type Prompt,
+} from "./modes";
 import { ShuffleBag } from "./random";
 import {
   COUNT_OPTIONS, DEFAULT_SETTINGS, loadSettings, saveSettings, type ModeId, type Settings,
@@ -11,7 +14,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const els = {
   tabs: $<HTMLElement>("tabs"),
   card: $<HTMLElement>("card"),
-  upcoming: $<HTMLElement>("upcoming"),
+  filterBar: $<HTMLElement>("filter-bar"),
+  filters: $<HTMLElement>("filters"),
   next: $<HTMLButtonElement>("next"),
   perRow: $<HTMLElement>("per-row"),
   openSettings: $<HTMLButtonElement>("open-settings"),
@@ -23,14 +27,16 @@ const els = {
 els.openSettings.insertAdjacentHTML("afterbegin", icon("gearSix"));
 const perRowLabel = $<HTMLElement>("per-row-label");
 perRowLabel.insertAdjacentHTML("afterbegin", icon("rows"));
+$<HTMLElement>("filters-label").insertAdjacentHTML("afterbegin", icon("funnelSimple"));
 els.next.insertAdjacentHTML("beforeend", icon("arrowRight"));
 
 const settings: Settings = loadSettings();
 let bag = new ShuffleBag([]);
 let poolSignature = "";
-/** The row being practised now, and the row after it (shown faded). */
+/** The row being practised now. */
 let current: Prompt[] = [];
-let upcoming: Prompt[] = [];
+/** Set when the settings dialog changes the pool; the row is redrawn when it closes. */
+let dirty = false;
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -68,17 +74,9 @@ function drawRow(): Prompt[] {
   return row;
 }
 
-/** Starts fresh: new current row and new upcoming row. */
-function restart(): void {
-  current = drawRow();
-  upcoming = drawRow();
-  render();
-}
-
-/** The faded row moves up; a new one is drawn behind it. */
+/** Draws a new row. */
 function advance(): void {
-  current = upcoming.length ? upcoming : drawRow();
-  upcoming = drawRow();
+  current = drawRow();
   render();
 }
 
@@ -101,6 +99,24 @@ function renderPerRow(): void {
       `<button type="button" data-count="${n}" aria-pressed="${n === count()}"
         aria-label="${n} ${unit.toLowerCase()}">${n}</button>`,
   ).join("");
+}
+
+/** The mode's high-level filters, as toggle buttons under the prompt. */
+function renderFilters(): void {
+  const mode = modeById(settings.mode);
+  els.filterBar.hidden = !mode.filters.length;
+  els.filters.innerHTML = mode.filters
+    .map((f, i) => {
+      const state = filterState(settings, f);
+      const pressed = state === "on" ? "true" : state === "off" ? "false" : "mixed";
+      const locked = filterLocked(settings, mode, f);
+      const part = state === "mixed"
+        ? ` <span class="part" aria-hidden="true">${filterCount(settings, f)}/${f.values.length}</span>`
+        : "";
+      return `<button type="button" class="filter" data-filter="${i}" aria-pressed="${pressed}"
+        ${locked ? `aria-disabled="true" title="At least one must stay on"` : ""}>${esc(f.label)}${part}</button>`;
+    })
+    .join("");
 }
 
 function chipList(chips: Chip[], className: string): string {
@@ -135,17 +151,12 @@ function render(): void {
       <p class="kind">Nothing to draw</p>
       <p class="empty">Your filters leave no options for ${esc(modeById(settings.mode).label.toLowerCase())}.
         Turn some back on in <button type="button" class="link" data-action="settings">Settings</button>.</p>`;
-    els.upcoming.innerHTML = "";
     return;
   }
 
   els.card.innerHTML = `
     <p class="kind">${esc(current[0].kind)}</p>
     ${row(current)}`;
-
-  els.upcoming.innerHTML = upcoming.length
-    ? `<p class="kind">Up next</p>${row(upcoming)}`
-    : "";
 }
 
 function toggleGroup<V extends string | number>(setting: keyof Settings, label: string, options: Option<V>[]): string {
@@ -216,7 +227,8 @@ function setMode(id: ModeId): void {
   saveSettings(settings);
   renderTabs();
   renderPerRow();
-  restart();
+  renderFilters();
+  advance();
 }
 
 /** Changes the count (row length, or solfege notes), and redraws so the change shows at once. */
@@ -225,7 +237,7 @@ function setCount(n: number): void {
   settings.counts[settings.mode] = n;
   saveSettings(settings);
   renderPerRow();
-  restart();
+  advance();
 }
 
 function stepCount(direction: 1 | -1): void {
@@ -238,12 +250,19 @@ function stepCount(direction: 1 | -1): void {
 function onSettingsChanged(): void {
   saveSettings(settings);
   renderPoolSize();
-  // Keep the row being practised; redraw what's coming so it follows the new settings.
-  if (!current.length) restart();
-  else {
-    upcoming = drawRow();
-    render();
-  }
+  renderFilters();
+  dirty = true;
+}
+
+/** A filter tap redraws the row at once, so the change shows where the player is looking. */
+function onFilterTapped(index: number): void {
+  const mode = modeById(settings.mode);
+  const filter = mode.filters[index];
+  if (!filter || filterLocked(settings, mode, filter)) return;
+  Object.assign(settings, toggleFilter(settings, filter));
+  saveSettings(settings);
+  renderFilters();
+  advance();
 }
 
 els.tabs.addEventListener("click", (e) => {
@@ -258,6 +277,11 @@ els.perRow.addEventListener("click", (e) => {
   if (button) setCount(Number(button.dataset.count));
 });
 
+els.filters.addEventListener("click", (e) => {
+  const button = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-filter]");
+  if (button) onFilterTapped(Number(button.dataset.filter));
+});
+
 els.card.addEventListener("click", (e) => {
   const action = (e.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset.action;
   if (action === "settings") openSettings();
@@ -268,6 +292,13 @@ function openSettings(): void {
   els.dialog.showModal();
 }
 els.openSettings.addEventListener("click", openSettings);
+
+// Changes made in the dialog take effect when it closes, with a fresh row.
+els.dialog.addEventListener("close", () => {
+  if (!dirty) return;
+  dirty = false;
+  advance();
+});
 
 // Click on the backdrop closes the dialog.
 els.dialog.addEventListener("click", (e) => {
@@ -347,4 +378,5 @@ if ("wakeLock" in navigator) {
 
 renderTabs();
 renderPerRow();
-restart();
+renderFilters();
+advance();

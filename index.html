@@ -28,11 +28,14 @@
         <div class="spine" aria-hidden="true"></div>
         <div class="stage">
           <section id="card" class="card" aria-live="polite"></section>
-          <section id="upcoming" class="upcoming" aria-label="Up next"></section>
         </div>
       </main>
 
       <footer class="controls">
+        <div id="filter-bar" class="filter-bar" role="group" aria-labelledby="filters-label">
+          <span id="filters-label" class="per-row-label" title="Filters"><span class="visually-hidden">Filters</span></span>
+          <div id="filters" class="segmented filters"></div>
+        </div>
         <div class="per-row" role="group" aria-labelledby="per-row-label">
           <span id="per-row-label" class="per-row-label" title="Per row"><span class="visually-hidden">Per row</span></span>
           <div id="per-row" class="segmented"></div>

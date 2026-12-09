@@ -1,6 +1,7 @@
 // Phosphor icons, Light weight (MIT, https://phosphoricons.com). Vite inlines each SVG
 // into the bundle at build time, so they work offline and only these few are shipped.
 import arrowRight from "@phosphor-icons/core/assets/light/arrow-right-light.svg?raw";
+import funnelSimple from "@phosphor-icons/core/assets/light/funnel-simple-light.svg?raw";
 import gearSix from "@phosphor-icons/core/assets/light/gear-six-light.svg?raw";
 import microphone from "@phosphor-icons/core/assets/light/microphone-light.svg?raw";
 import musicNotes from "@phosphor-icons/core/assets/light/music-notes-light.svg?raw";
@@ -10,7 +11,7 @@ import rows from "@phosphor-icons/core/assets/light/rows-light.svg?raw";
 import stairs from "@phosphor-icons/core/assets/light/stairs-light.svg?raw";
 import type { ModeId } from "./settings";
 
-const SVGS = { arrowRight, gearSix, microphone, musicNotes, path, pianoKeys, rows, stairs };
+const SVGS = { arrowRight, funnelSimple, gearSix, microphone, musicNotes, path, pianoKeys, rows, stairs };
 
 export type IconName = keyof typeof SVGS;
 
