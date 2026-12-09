@@ -69,6 +69,8 @@
   color: var(--ink);
   background: var(--ground);
   -webkit-text-size-adjust: 100%;
+  /* No system tap flash: controls give their own feedback (see Motion in DESIGN.md). Inherited. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -212,6 +214,11 @@ button {
     padding: 0 6px;
     font-size: 13px;
   }
+}
+
+/* Pressed: the box recesses, like a chosen option tag. */
+.ghost:active {
+  background: var(--surface-2);
 }
 
 /* Icon-only outline button (Settings): a full touch target, no text. */
@@ -684,12 +691,14 @@ button {
   pointer-events: none;
 }
 
-.next:active {
+.next:active,
+.primary:active {
   transform: translateY(1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .next:active {
+  .next:active,
+  .primary:active {
     transform: none;
   }
 }

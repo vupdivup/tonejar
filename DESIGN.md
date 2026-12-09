@@ -80,4 +80,6 @@ Icons replace words only where they cut clutter and the meaning is plain.
 
 ## Motion
 
-A new prompt cuts in, with no fade. Next presses down 1px. Under `prefers-reduced-motion`, even that is removed.
+A new prompt cuts in, with no fade. Next and Done press down 1px; under `prefers-reduced-motion`, even that is removed. Outline buttons recess to `--surface-2` while pressed.
+
+The browser's own tap highlight (the blue or grey flash on mobile) is turned off app-wide with `-webkit-tap-highlight-color: transparent` on `:root`. Press feedback comes from the controls themselves, in Lead Sheet's own terms. Keyboard focus still shows the `:focus-visible` ink outline.
