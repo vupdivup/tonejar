@@ -37,8 +37,11 @@ describe("key spelling", () => {
     expect(modeTonic(8, "phrygian", "either")).toBe("G#"); // parent E
     expect(modeTonic(5, "lydian", "either")).toBe("F");
     expect(modeTonic(10, "lydian", "either")).toBe("Bb"); // parent F
-    expect(modeTonic(1, "mixolydian", "either")).toBe("Db"); // parent G♭/F♯: preference decides
+    // Parent G♭/F♯: the preference decides, and "either" picks one at random.
+    expect(modeTonic(1, "mixolydian", "flat")).toBe("Db");
     expect(modeTonic(1, "mixolydian", "sharp")).toBe("C#");
+    expect(modeTonic(1, "mixolydian", "either", () => 0)).toBe("C#");
+    expect(modeTonic(1, "mixolydian", "either", () => 0.99)).toBe("Db");
     expect(modeTonic(4, "locrian", "either")).toBe("E"); // parent F
     expect(modeTonic(1, "locrian", "either")).toBe("C#"); // parent D, not D♭ locrian
   });
