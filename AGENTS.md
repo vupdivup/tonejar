@@ -14,7 +14,7 @@ Run `npm test` and `npm run typecheck` before you call a change done.
 
 ## Git workflow
 
-`main` is protected: work on a branch and open a PR, which is squash-merged.
+`main` is protected: work on a branch and open a PR, which is squash-merged. GitHub deletes the PR's branch on merge, so there's no remote branch to clean up afterwards.
 
 ## Design guidelines
 
