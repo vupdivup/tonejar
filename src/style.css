@@ -780,6 +780,13 @@ button {
   height: 20px;
 }
 
+/* Courier Prime's deep descent sets its letters high in the line box, so centering the
+   box left the check box low in Blink and WebKit. Trimmed to cap height and baseline,
+   the letters themselves center on the box. Gecko lacks text-box, but already looked right. */
+.filter > span {
+  text-box: trim-both cap alphabetic;
+}
+
 /* Partly on: how many of its options are on. */
 .filter .part {
   font-size: 13px;
