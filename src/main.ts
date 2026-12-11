@@ -158,7 +158,31 @@ function render(): void {
   els.card.innerHTML = `
     <p class="kind">${esc(current[0].kind)}</p>
     ${row(current)}`;
+  fitRow();
 }
+
+/** Portrait tablets stack the prompts two to a row (see .row in CSS), which suits a tall
+    screen. On a squarer one the stacked rows can push the page past the screen: then the
+    row goes back across, as in landscape, so the practice screen never scrolls for it. */
+function fitRow(): void {
+  const r = els.card.querySelector<HTMLElement>(".row");
+  if (!r) return;
+  r.classList.remove("across");
+  const root = document.documentElement;
+  if (root.scrollHeight > root.clientHeight) r.classList.add("across");
+}
+
+let fitPending = false;
+window.addEventListener("resize", () => {
+  if (fitPending) return;
+  fitPending = true;
+  requestAnimationFrame(() => {
+    fitPending = false;
+    fitRow();
+  });
+});
+// Titles are measured in the hand font: check again once it has loaded.
+void document.fonts.ready.then(fitRow);
 
 function toggleGroup<V extends string | number>(setting: keyof Settings, label: string, options: Option<V>[]): string {
   const selected = settings[setting] as unknown as V[];
