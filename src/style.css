@@ -423,9 +423,19 @@ button {
   gap: clamp(8px, 2vw, 16px);
 }
 
-@media (max-width: 640px) {
+/* Narrow screens, and portrait ones of any width: two to a row. Four across a portrait
+   tablet left each tile so narrow that titles hit the 1.5rem floor, with the frame's
+   height unused. Stacked rows use that height and let each title fit a wider tile. */
+@media (max-width: 640px), (orientation: portrait) {
   .row {
     --cols: min(var(--n), 2);
+  }
+}
+
+/* Unless stacking would make the page scroll (fitRow in main.ts): then back across. */
+@media (min-width: 641px) {
+  .row.across {
+    --cols: min(var(--n), 4);
   }
 }
 
@@ -813,6 +823,45 @@ button {
   .filter .icon {
     width: 18px;
     height: 18px;
+  }
+}
+
+/* Portrait tablets: the stand is further from the eye than a phone in the hand, so the
+   typed controls step up a size. Only up to 960px, where the footer stacks: the one-row
+   footer of wider screens has no room for them, and tabs and footer stay in step.
+   Landscape and squarer windows keep the phone sizes: they are short, and the extra
+   height would scroll. */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 960px) and (min-height: 960px) {
+  .tab {
+    font-size: 17px;
+  }
+
+  .tab .icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .segmented button,
+  .filters .filter {
+    font-size: 19px;
+  }
+
+  .segmented button {
+    min-width: 48px;
+  }
+
+  .per-row-label .icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .filter .icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .filter .part {
+    font-size: 15px;
   }
 }
 
