@@ -133,8 +133,9 @@ function chipList(chips: Chip[], className: string): string {
 
 function tile(p: Prompt): string {
   // --chars lets the title scale to fit its tile (see .tile .title in CSS).
+  const longestLine = Math.max(...p.title.split("\n").map((line) => line.length));
   return `
-    <article class="tile" style="--chars:${Math.max(p.title.length, 5)}">
+    <article class="tile" style="--chars:${Math.max(longestLine, 5)}">
       <p class="title">${esc(p.title)}</p>
       ${p.subtitle ? `<p class="subtitle">${esc(p.subtitle)}</p>` : ""}
       ${p.sequence ? chipList(p.sequence, "chips sequence") : ""}

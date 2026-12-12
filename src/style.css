@@ -414,6 +414,14 @@ button {
   text-overflow: ellipsis;
 }
 
+/* Short phones: the sheet gives up spare height, so Next stays on screen under two
+   rows of filters. */
+@media (max-width: 640px) and (max-height: 740px) {
+  .card {
+    min-height: 190px;
+  }
+}
+
 /* A row of prompts, read left to right. */
 .row {
   --cols: min(var(--n), 4);
@@ -467,6 +475,7 @@ button {
      with the screen's short side, so a tablet on the stand gets a bigger prompt. */
   font-size: clamp(1.5rem, calc(170cqi / var(--chars)), max(6rem, 15vmin));
   line-height: 1;
+  white-space: pre-line; /* long titles carry their own line break */
   overflow-wrap: anywhere;
 }
 
@@ -813,6 +822,19 @@ button {
   .filter .icon {
     width: 18px;
     height: 18px;
+  }
+}
+
+/* Four filters (Scales) don't fit one line on phones, or beside Next on wide screens:
+   two rows of two there, with the boxes lined up. */
+@media (max-width: 640px), (min-width: 961px) {
+  .filters:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+
+  .filters:has(> :nth-child(4)) .filter {
+    justify-content: flex-start;
   }
 }
 

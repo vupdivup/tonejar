@@ -85,6 +85,8 @@ describe("chord spelling", () => {
   it("formats symbols", () => {
     expect(spellChord(3, "m7b5").symbol).toBe("D♯m7♭5");
     expect(spellChord(0, "dim").symbol).toBe("C°");
+    expect(spellChord(0, "dim7").symbol).toBe("C°7");
+    expect(spellChord(0, "mM7").symbol).toBe("Cm(maj7)");
     expect(fmtChord("Ebm7b5")).toBe("E♭m7♭5");
     expect(fmtChord("Ab")).toBe("A♭");
   });
@@ -192,11 +194,30 @@ describe("modes", () => {
 
   it("renders modes but leaves them out of the default scale pool", () => {
     const scales = MODES.find((m) => m.id === "scales")!;
-    expect(scales.pool(DEFAULT_SETTINGS)).toHaveLength(12 * 4);
+    expect(scales.pool(DEFAULT_SETTINGS)).toHaveLength(12 * 7);
     const settings = { ...DEFAULT_SETTINGS, scaleTypes: ["dorian", "lydian"] };
     expect(scales.pool(settings)).toHaveLength(12 * 2);
     expect(scales.render("3|dorian", settings).title).toBe("E♭ Dorian");
     expect(scales.render("0|harmonic minor", settings).title).toBe("C harmonic");
+  });
+
+  it("titles and spells pentatonic, blues and symmetric scales", () => {
+    const scales = MODES.find((m) => m.id === "scales")!;
+    const render = (id: string) => scales.render(id, DEFAULT_SETTINGS);
+    expect(render("1|major pentatonic").title).toBe("D♭ major\npentatonic");
+    expect(render("1|minor pentatonic").title).toBe("C♯ minor\npentatonic");
+    expect(render("10|minor blues").title).toBe("B♭ blues");
+    expect(render("8|whole tone").title).toBe("A♭ whole tone");
+    expect(render("0|half-whole diminished")).toMatchObject({ title: "C diminished", subtitle: "Half-whole" });
+    expect(render("0|whole-half diminished")).toMatchObject({ title: "C diminished", subtitle: "Whole-half" });
+  });
+
+  it("keeps sus and 6th chords in root position", () => {
+    const chords = MODES.find((m) => m.id === "chords")!;
+    const settings = { ...DEFAULT_SETTINGS, keys: [0], chordQualities: ["sus2", "sus4", "6", "m6"] };
+    const pool = chords.pool(settings);
+    expect(pool).toEqual(["0|sus2|0", "0|sus4|0", "0|6|0", "0|m6|0"]);
+    expect(pool.map((id) => chords.render(id, settings).title)).toEqual(["Csus2", "Csus4", "C6", "Cm6"]);
   });
 
   it("only offers 3rd inversions for seventh chords", () => {
@@ -204,6 +225,6 @@ describe("modes", () => {
     const pool = chords.pool(DEFAULT_SETTINGS);
     expect(pool).not.toContain("0|M|3");
     expect(pool).toContain("0|maj7|3");
-    expect(pool).toHaveLength(12 * (4 * 3 + 4 * 4));
+    expect(pool).toHaveLength(12 * (4 * 3 + 6 * 4));
   });
 });
