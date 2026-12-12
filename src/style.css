@@ -835,17 +835,15 @@ button {
   }
 }
 
-/* Four filters (Scales) don't fit one line on phones, or beside Next on wide screens:
-   two rows of two there, with the boxes lined up. */
-@media (max-width: 640px), (min-width: 961px) {
-  .filters:has(> :nth-child(4)) {
-    display: grid;
-    grid-template-columns: auto auto;
-  }
+/* When one line can't hold the filters (fitFilters in main.ts): two to a row, with the
+   boxes lined up. */
+.filters.stacked {
+  display: grid;
+  grid-template-columns: auto auto;
+}
 
-  .filters:has(> :nth-child(4)) .filter {
-    justify-content: flex-start;
-  }
+.filters.stacked .filter {
+  justify-content: flex-start;
 }
 
 /* Portrait tablets: the stand is further from the eye than a phone in the hand, so the

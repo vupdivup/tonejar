@@ -118,6 +118,27 @@ function renderFilters(): void {
         ${locked ? `aria-disabled="true" title="At least one must stay on"` : ""}>${box}<span>${esc(f.label)}</span>${part}</button>`;
     })
     .join("");
+  fitFilters();
+}
+
+/** Puts the filters two by two when one line can't hold them. Measured with every count
+    showing, the widest the row gets, so tapping a filter never changes the layout. */
+function fitFilters(): void {
+  const { filters } = modeById(settings.mode);
+  const counts = [...els.filters.children].flatMap((button, i) => {
+    const total = filters[i].values.length;
+    if (total < 2 || button.querySelector(".part")) return [];
+    const part = document.createElement("span");
+    part.className = "part";
+    part.textContent = `${total}/${total}`;
+    button.append(part);
+    return [part];
+  });
+  els.filters.classList.remove("stacked");
+  const right = (el: HTMLElement) => el.getBoundingClientRect().right;
+  const overflows = right(els.filters) > right(els.filterBar.parentElement!) + 0.5;
+  for (const part of counts) part.remove();
+  els.filters.classList.toggle("stacked", overflows);
 }
 
 function chipList(chips: Chip[], className: string): string {
@@ -179,11 +200,15 @@ window.addEventListener("resize", () => {
   fitPending = true;
   requestAnimationFrame(() => {
     fitPending = false;
+    fitFilters(); // first: it changes the height left for the row
     fitRow();
   });
 });
-// Titles are measured in the hand font: check again once it has loaded.
-void document.fonts.ready.then(fitRow);
+// Text is measured in the web fonts: check again once they have loaded.
+void document.fonts.ready.then(() => {
+  fitFilters();
+  fitRow();
+});
 
 function toggleGroup<V extends string | number>(setting: keyof Settings, label: string, options: Option<V>[]): string {
   const selected = settings[setting] as unknown as V[];
