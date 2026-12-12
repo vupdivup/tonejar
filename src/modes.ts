@@ -13,6 +13,7 @@ export interface Chip {
 
 export interface Prompt {
   kind: string;
+  /** A "\n" marks where a long title breaks, so it can be lettered larger. */
   title: string;
   subtitle?: string;
   sequence?: Chip[];
@@ -74,12 +75,41 @@ const KEY_MODE_OPTIONS: Option<KeyMode>[] = [
   { value: "minor", label: "Minor" },
 ];
 
-const SCALE_TYPES: Option<string>[] = [
-  { value: "major", label: "Major" },
-  { value: "minor", label: "Minor" },
-  { value: "harmonic minor", label: "Harmonic" },
-  { value: "melodic minor", label: "Melodic" },
+interface ScaleType extends Option<string> {
+  /** Which keys' conventional spellings the tonic follows. */
+  tonic: KeyMode;
+  /** What follows the tonic in the prompt. */
+  title: string;
+  subtitle?: string;
+}
+
+const SCALE_TYPES: ScaleType[] = [
+  { value: "major", label: "Major", tonic: "major", title: "major" },
+  { value: "minor", label: "Minor", tonic: "minor", title: "minor" },
+  { value: "harmonic minor", label: "Harmonic", tonic: "minor", title: "harmonic" },
+  { value: "melodic minor", label: "Melodic", tonic: "minor", title: "melodic" },
 ];
+
+const PENTATONICS: ScaleType[] = [
+  { value: "major pentatonic", label: "Major", tonic: "major", title: "major\npentatonic" },
+  { value: "minor pentatonic", label: "Minor", tonic: "minor", title: "minor\npentatonic" },
+  { value: "minor blues", label: "Blues", tonic: "minor", title: "blues" },
+];
+
+const SYMMETRIC_SCALES: ScaleType[] = [
+  { value: "whole tone", label: "Whole tone", tonic: "major", title: "whole tone" },
+  {
+    value: "half-whole diminished", label: "Diminished (half-whole)",
+    tonic: "major", title: "diminished", subtitle: "Half-whole",
+  },
+  {
+    value: "whole-half diminished", label: "Diminished (whole-half)",
+    tonic: "minor", title: "diminished", subtitle: "Whole-half",
+  },
+];
+
+/** Every scale that isn't a church mode. */
+const KEYED_SCALES = [...SCALE_TYPES, ...PENTATONICS, ...SYMMETRIC_SCALES];
 
 const CHURCH_MODE_OPTIONS: Option<string>[] = [
   { value: "dorian", label: "Dorian" },
@@ -89,7 +119,13 @@ const CHURCH_MODE_OPTIONS: Option<string>[] = [
   { value: "locrian", label: "Locrian" },
 ];
 
-const QUALITIES: (Option<string> & { size: number })[] = [
+interface Quality extends Option<string> {
+  size: number;
+  /** Never inverted, because the inversion reads as another chord (C6/A is Am7). */
+  rootOnly?: boolean;
+}
+
+const QUALITIES: Quality[] = [
   { value: "M", label: "Major", size: 3 },
   { value: "m", label: "Minor", size: 3 },
   { value: "dim", label: "Diminished", size: 3 },
@@ -98,6 +134,15 @@ const QUALITIES: (Option<string> & { size: number })[] = [
   { value: "7", label: "Dominant 7th", size: 4 },
   { value: "m7", label: "Minor 7th", size: 4 },
   { value: "m7b5", label: "Half-diminished", size: 4 },
+  { value: "dim7", label: "Diminished 7th", size: 4 },
+  { value: "mM7", label: "Minor-major 7th", size: 4 },
+];
+
+const SUS_AND_SIXTHS: Quality[] = [
+  { value: "sus2", label: "Sus2", size: 3, rootOnly: true },
+  { value: "sus4", label: "Sus4", size: 3, rootOnly: true },
+  { value: "6", label: "Major 6th", size: 4, rootOnly: true },
+  { value: "m6", label: "Minor 6th", size: 4, rootOnly: true },
 ];
 
 const INVERSIONS: Option<number>[] = [
@@ -155,11 +200,14 @@ const scalesMode: Mode = {
   label: "Scales",
   groups: [
     { setting: "scaleTypes", label: "Scale types", options: SCALE_TYPES },
+    { setting: "scaleTypes", label: "Pentatonic", options: PENTATONICS },
     { setting: "scaleTypes", label: "Modes", options: CHURCH_MODE_OPTIONS },
+    { setting: "scaleTypes", label: "Symmetric", options: SYMMETRIC_SCALES },
   ],
   filters: [
     { setting: "scaleTypes", label: "Major", values: ["major"] },
     { setting: "scaleTypes", label: "Minor", values: ["minor", "harmonic minor", "melodic minor"] },
+    { setting: "scaleTypes", label: "Pentatonic", values: PENTATONICS.map((o) => o.value) },
     { setting: "scaleTypes", label: "Modes", values: CHURCH_MODE_OPTIONS.map((o) => o.value) },
   ],
   pool: (s) => product(s.keys, s.scaleTypes),
@@ -169,11 +217,9 @@ const scalesMode: Mode = {
       const tonic = modeTonic(Number(chroma), type, s.sixPref, rng);
       return { kind: "Scale", title: `${fmtNote(tonic)} ${labelOf(CHURCH_MODE_OPTIONS, type)}` };
     }
-    const tonic = keyTonic(Number(chroma), type === "major" ? "major" : "minor", s.sixPref, rng);
-    return {
-      kind: "Scale",
-      title: `${fmtNote(tonic)} ${labelOf(SCALE_TYPES, type).toLowerCase()}`,
-    };
+    const scale = KEYED_SCALES.find((o) => o.value === type)!;
+    const tonic = keyTonic(Number(chroma), scale.tonic, s.sixPref, rng);
+    return { kind: "Scale", title: `${fmtNote(tonic)} ${scale.title}`, subtitle: scale.subtitle };
   },
 };
 
@@ -182,6 +228,7 @@ const chordsMode: Mode = {
   label: "Chords",
   groups: [
     { setting: "chordQualities", label: "Chord qualities", options: QUALITIES },
+    { setting: "chordQualities", label: "Sus and 6ths (root position only)", options: SUS_AND_SIXTHS },
     { setting: "inversions", label: "Inversions", options: INVERSIONS },
   ],
   filters: [
@@ -192,8 +239,8 @@ const chordsMode: Mode = {
   ],
   pool: (s) =>
     s.keys.flatMap((chroma) =>
-      QUALITIES.filter((q) => s.chordQualities.includes(q.value)).flatMap((q) =>
-        s.inversions.filter((inv) => inv < q.size).map((inv) => `${chroma}|${q.value}|${inv}`),
+      [...QUALITIES, ...SUS_AND_SIXTHS].filter((q) => s.chordQualities.includes(q.value)).flatMap((q) =>
+        s.inversions.filter((inv) => inv < (q.rootOnly ? 1 : q.size)).map((inv) => `${chroma}|${q.value}|${inv}`),
       ),
     ),
   render(id, _s, rng) {

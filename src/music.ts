@@ -81,6 +81,8 @@ const QUALITY_SYMBOLS: Record<string, string> = {
   "7": "7",
   m7: "m7",
   m7b5: "m7♭5",
+  dim7: "°7",
+  mM7: "m(maj7)",
 };
 
 /** Formats a tonal chord symbol such as "Ebm7b5" for display: "E♭m7♭5". */

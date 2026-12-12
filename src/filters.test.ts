@@ -24,6 +24,16 @@ describe("filters", () => {
     expect(filterState(settings({ scaleTypes: ["dorian", "phrygian", "lydian", "mixolydian", "locrian"] }), modes)).toBe("on");
   });
 
+  it("covers the pentatonics and blues, on by default", () => {
+    const pentatonic = filter("scales", "Pentatonic");
+    expect(pentatonic.values).toEqual(["major pentatonic", "minor pentatonic", "minor blues"]);
+    expect(filterState(settings(), pentatonic)).toBe("on");
+  });
+
+  it("keeps sus chords out of Triads", () => {
+    expect(filter("chords", "Triads").values).toEqual(["M", "m", "dim", "aug"]);
+  });
+
   it("turns all of its options on from off or mixed, and all off from on", () => {
     const minor = filter("scales", "Minor");
     const mixed = settings({ scaleTypes: ["major", "harmonic minor"] });

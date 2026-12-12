@@ -32,8 +32,8 @@ export const DEFAULT_SETTINGS: Settings = {
   keys: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
   sixPref: "either",
   keyModes: ["major", "minor"],
-  scaleTypes: ["major", "minor", "harmonic minor", "melodic minor"],
-  chordQualities: ["M", "m", "dim", "aug", "maj7", "7", "m7", "m7b5"],
+  scaleTypes: ["major", "minor", "harmonic minor", "melodic minor", "major pentatonic", "minor pentatonic", "minor blues"],
+  chordQualities: ["M", "m", "dim", "aug", "maj7", "7", "m7", "m7b5", "dim7", "mM7"],
   inversions: [0, 1, 2, 3],
   progressions: [
     "I-IV-V-I", "ii-V-I", "I-V-vi-IV", "I-vi-IV-V", "vi-IV-I-V", "blues",
