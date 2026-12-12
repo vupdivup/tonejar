@@ -1,13 +1,14 @@
-<!-- Tone Jar: a bound fake-book page inside the cover's heavy rule. Comb slots along the left,
-     Phosphor's music-note (Fill weight, MIT) on the page. Paper colors, switching to Night in a dark
-     color scheme. Rasterizers ignore the media query, so the generated PNGs are Paper. -->
+<!-- Tone Jar: a bound fake-book page, full bleed with no frame, like the home-screen icon. Comb
+     slots along the left, Phosphor's music-note (Fill weight, MIT) on the page. The marks are the
+     icon-launcher.svg layout scaled up to fill the tile, since tabs don't crop to a safe zone.
+     Paper colors, switching to Night in a dark color scheme. Rasterizers ignore the media query,
+     so the generated PNGs are Paper. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <style>
-.page{fill:#f4eee1}.ink{fill:#1d1b17}.edge{stroke:#1d1b17}
-@media (prefers-color-scheme: dark){.page{fill:#171612}.ink{fill:#ede5d3}.edge{stroke:#ede5d3}}
+.page{fill:#f4eee1}.ink{fill:#1d1b17}
+@media (prefers-color-scheme: dark){.page{fill:#171612}.ink{fill:#ede5d3}}
 </style>
 <rect class="page" width="512" height="512"/>
-<rect class="edge" x="16" y="16" width="480" height="480" fill="none" stroke-width="32"/>
-<g class="ink"><rect x="32" y="104" width="52" height="72"/><rect x="32" y="220" width="52" height="72"/><rect x="32" y="336" width="52" height="72"/></g>
-<path class="ink" transform="translate(48 18) scale(1.84)" d="M210.3,56.34l-80-24A8,8,0,0,0,120,40V148.26A48,48,0,1,0,136,184V98.75l69.7,20.91A8,8,0,0,0,216,112V64A8,8,0,0,0,210.3,56.34Z"/>
+<g class="ink"><rect x="50" y="101" width="52" height="72"/><rect x="50" y="217" width="52" height="72"/><rect x="50" y="333" width="52" height="72"/></g>
+<path class="ink" transform="translate(65.5 15) scale(1.84)" d="M210.3,56.34l-80-24A8,8,0,0,0,120,40V148.26A48,48,0,1,0,136,184V98.75l69.7,20.91A8,8,0,0,0,216,112V64A8,8,0,0,0,210.3,56.34Z"/>
 </svg>

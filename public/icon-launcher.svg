@@ -1,8 +1,8 @@
 <!-- Tone Jar launcher icon: the bound page from icon.svg without the cover's heavy rule, for home
      screens that cut the icon into their own shape (Android adaptive icons, iOS). The page is
      full bleed and the comb slots and Phosphor's music-note (Fill weight, MIT) sit inside the
-     maskable safe zone. Source of the maskable, apple-touch and 192/512 PNGs; icon.svg keeps the
-     frame for browser tabs. Paper colors only: rasterizers ignore color-scheme media queries. -->
+     maskable safe zone. Source of the maskable, apple-touch and 192/512 PNGs; icon.svg is the same
+     page with larger marks, for browser tabs. Paper colors only: rasterizers ignore color-scheme media queries. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect fill="#f4eee1" width="512" height="512"/>
 <g fill="#1d1b17"><rect x="136" y="166" width="30" height="41"/><rect x="136" y="236" width="30" height="41"/><rect x="136" y="306" width="30" height="41"/></g>
